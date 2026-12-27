@@ -109,7 +109,7 @@ export default function MarketplaceListing() {
                 <span className="text-2xl font-black text-primary">${listing.price.toFixed(2)}</span>
               </div>
               <Button
-                className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn"
+                className="w-full brand-gradient text-primary-foreground font-bold shine-btn"
                 onClick={() => checkoutMutation.mutate()}
                 disabled={checkoutMutation.isPending}
                 data-testid="btn-buy-now"

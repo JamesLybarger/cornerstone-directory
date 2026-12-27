@@ -68,7 +68,7 @@ export default function BlogPost() {
         <p className="verse-block text-sm">"Commit to the Lord whatever you do, and he will establish your plans." — Proverbs 16:3</p>
         <div className="mt-4 flex gap-3">
           <Link href="/register">
-            <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn" size="sm">Join the Network</Button>
+            <Button className="brand-gradient text-primary-foreground font-bold shine-btn" size="sm">Join the Network</Button>
           </Link>
           <Link href="/booking">
             <Button variant="outline" size="sm">Book a Coach</Button>

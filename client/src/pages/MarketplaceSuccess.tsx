@@ -90,8 +90,8 @@ export default function MarketplaceSuccess() {
 
         {status === "ready" && (
           <div>
-            <div className="w-16 h-16 crimson-gradient rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-8 h-8 text-[hsl(38,20%,96%)]" />
+            <div className="w-16 h-16 brand-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-8 h-8 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-black mb-2">Purchase Complete!</h1>
             <p className="text-muted-foreground text-sm mb-6">
@@ -101,7 +101,7 @@ export default function MarketplaceSuccess() {
             <Card className="mb-6">
               <CardContent className="p-6">
                 <Button
-                  className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn mb-3"
+                  className="w-full brand-gradient text-primary-foreground font-bold shine-btn mb-3"
                   onClick={handleDownload}
                   data-testid="btn-download"
                 >

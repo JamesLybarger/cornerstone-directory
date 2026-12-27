@@ -47,7 +47,7 @@ export default function SellerOnboard() {
       <div>
         <Lock className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Sign in required</h2>
-        <Link href="/login"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">Sign In</Button></Link>
+        <Link href="/login"><Button className="brand-gradient text-primary-foreground font-bold">Sign In</Button></Link>
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ export default function SellerOnboard() {
         <Lock className="w-10 h-10 text-primary mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Paid membership required</h2>
         <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">Upgrade to a Founding or Annual membership to start selling in the marketplace.</p>
-        <Link href="/register"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">Become a Member</Button></Link>
+        <Link href="/register"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
       </div>
     </div>
   );
@@ -68,8 +68,8 @@ export default function SellerOnboard() {
   return (
     <div className="max-w-lg mx-auto px-4 py-16">
       <div className="text-center mb-8">
-        <div className="w-14 h-14 crimson-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <CreditCard className="w-7 h-7 text-[hsl(38,20%,96%)]" />
+        <div className="w-14 h-14 brand-gradient rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <CreditCard className="w-7 h-7 text-primary-foreground" />
         </div>
         <h1 className="text-2xl font-black mb-2">Seller Setup</h1>
         <p className="text-sm text-muted-foreground">Connect your Stripe account to receive payments. You keep <strong className="text-foreground">94%</strong> of every sale.</p>
@@ -87,7 +87,7 @@ export default function SellerOnboard() {
             <p className="text-sm text-muted-foreground mb-6">Your Stripe account is connected and payouts are enabled. Start listing your products.</p>
             <div className="flex gap-3 justify-center">
               <Link href="/seller/new-listing">
-                <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">
+                <Button className="brand-gradient text-primary-foreground font-bold shine-btn">
                   List a Product <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Button>
               </Link>
@@ -113,7 +113,7 @@ export default function SellerOnboard() {
                 { step: "3", text: "Return here and start listing products immediately" },
               ].map(({ step, text }) => (
                 <div key={step} className="flex items-start gap-3">
-                  <div className="w-6 h-6 crimson-gradient rounded-full flex items-center justify-center text-xs font-black text-[hsl(38,20%,96%)] shrink-0">{step}</div>
+                  <div className="w-6 h-6 brand-gradient rounded-full flex items-center justify-center text-xs font-black text-primary-foreground shrink-0">{step}</div>
                   <p className="text-sm text-muted-foreground pt-0.5">{text}</p>
                 </div>
               ))}
@@ -127,7 +127,7 @@ export default function SellerOnboard() {
             )}
 
             <Button
-              className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn"
+              className="w-full brand-gradient text-primary-foreground font-bold shine-btn"
               onClick={startOnboarding}
               disabled={starting}
               data-testid="btn-connect-stripe"

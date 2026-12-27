@@ -80,7 +80,7 @@ export default function SellerDashboard() {
       <div>
         <Lock className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Sign in required</h2>
-        <Link href="/login"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">Sign In</Button></Link>
+        <Link href="/login"><Button className="brand-gradient text-primary-foreground font-bold">Sign In</Button></Link>
       </div>
     </div>
   );
@@ -91,7 +91,7 @@ export default function SellerDashboard() {
         <Lock className="w-10 h-10 text-primary mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Paid membership required</h2>
         <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">Upgrade to start selling digital products in the marketplace.</p>
-        <Link href="/register"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">Become a Member</Button></Link>
+        <Link href="/register"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
       </div>
     </div>
   );
@@ -121,7 +121,7 @@ export default function SellerDashboard() {
             <Button size="sm" variant="outline">View Marketplace</Button>
           </Link>
           <Link href="/seller/new-listing">
-            <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn" data-testid="btn-new-listing">
+            <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn" data-testid="btn-new-listing">
               <Plus className="w-3.5 h-3.5 mr-1.5" /> New Product
             </Button>
           </Link>
@@ -136,7 +136,7 @@ export default function SellerDashboard() {
             <p className="text-sm font-semibold mb-1">Connect Stripe to receive payments</p>
             <p className="text-xs text-muted-foreground mb-3">You can create listings, but payouts won't process until your Stripe account is connected.</p>
             <Link href="/seller/onboard">
-              <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">
+              <Button size="sm" className="brand-gradient text-primary-foreground font-bold">
                 <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Set Up Payouts
               </Button>
             </Link>
@@ -154,8 +154,8 @@ export default function SellerDashboard() {
         ].map(({ label, value, icon: Icon }) => (
           <Card key={label}>
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-9 h-9 crimson-gradient rounded-lg flex items-center justify-center shrink-0">
-                <Icon className="w-4 h-4 text-[hsl(38,20%,96%)]" />
+              <div className="w-9 h-9 brand-gradient rounded-lg flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4 text-primary-foreground" />
               </div>
               <div>
                 <div className="text-lg font-black">{value}</div>
@@ -186,7 +186,7 @@ export default function SellerDashboard() {
                     </Link>
                     <Button
                       size="sm"
-                      className="crimson-gradient text-[hsl(38,20%,96%)] font-bold text-xs"
+                      className="brand-gradient text-primary-foreground font-bold text-xs"
                       onClick={() => approveMutation.mutate(l.id)}
                       disabled={approveMutation.isPending}
                     >
@@ -212,7 +212,7 @@ export default function SellerDashboard() {
             <Package className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground text-sm mb-4">No listings yet.</p>
             <Link href="/seller/new-listing">
-              <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">
+              <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn">
                 <Plus className="w-3.5 h-3.5 mr-1.5" /> Create Your First Listing
               </Button>
             </Link>

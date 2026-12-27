@@ -45,7 +45,7 @@ export default function Blog() {
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <Badge variant="outline" className="text-xs">{post.category}</Badge>
-                        {i === 0 && <Badge className="crimson-gradient text-[hsl(38,20%,96%)] text-xs">Featured</Badge>}
+                        {i === 0 && <Badge className="brand-gradient text-primary-foreground text-xs">Featured</Badge>}
                       </div>
                       <h2 className="text-lg font-black text-foreground mb-2 leading-snug hover:text-primary transition-colors">
                         {post.title}

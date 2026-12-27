@@ -35,8 +35,8 @@ export default function Login() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 crimson-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
-            <LogIn className="w-6 h-6 text-[hsl(38,20%,96%)]" />
+          <div className="w-12 h-12 brand-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
+            <LogIn className="w-6 h-6 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-black mb-1">Welcome Back</h1>
           <p className="text-sm text-muted-foreground">Sign in to your Kingdom Business account</p>
@@ -59,7 +59,7 @@ export default function Login() {
                   </button>
                 </div>
               </div>
-              <Button type="submit" className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-black shine-btn" disabled={isLoading} data-testid="btn-submit-login">
+              <Button type="submit" className="w-full brand-gradient text-primary-foreground font-black shine-btn" disabled={isLoading} data-testid="btn-submit-login">
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
             </form>

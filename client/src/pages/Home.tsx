@@ -71,7 +71,7 @@ export default function Home() {
           <div className="absolute bottom-1/4 right-1/4 w-64 h-64 rounded-full bg-primary/8 blur-3xl" />
         </div>
         <div className="relative max-w-5xl mx-auto">
-          <Badge className="crimson-gradient text-[hsl(38,20%,96%)] font-bold mb-6 px-4 py-1.5 text-xs tracking-widest uppercase">
+          <Badge className="brand-gradient text-primary-foreground font-bold mb-6 px-4 py-1.5 text-xs tracking-widest uppercase">
             ✝ Faith · Business · Community
           </Badge>
           <h1 className="text-4xl md:text-6xl font-black text-foreground mb-6 leading-tight" data-testid="heading-hero">
@@ -86,7 +86,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             <Link href="/register">
-              <Button size="lg" className="crimson-gradient text-[hsl(38,20%,96%)] font-black text-base px-8 h-12 shine-btn" data-testid="btn-hero-join">
+              <Button size="lg" className="brand-gradient text-primary-foreground font-black text-base px-8 h-12 shine-btn" data-testid="btn-hero-join">
                 List My Business <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
@@ -196,7 +196,7 @@ export default function Home() {
               <Card key={tier.name} className={`card-hover relative flex flex-col ${tier.highlight ? "border-primary/50 shadow-lg shadow-primary/10" : ""}`} data-testid={`card-tier-${tier.name.toLowerCase().replace(/\s/g, '-')}`}>
                 {tier.highlight && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="crimson-gradient text-[hsl(38,20%,96%)] text-xs font-black px-4 py-1 rounded-full">BEST VALUE</span>
+                    <span className="brand-gradient text-primary-foreground text-xs font-black px-4 py-1 rounded-full">BEST VALUE</span>
                   </div>
                 )}
                 <CardContent className="p-6 flex flex-col flex-1">
@@ -215,7 +215,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <Button
-                    className={`w-full font-bold ${tier.highlight ? "crimson-gradient text-[hsl(38,20%,96%)] shine-btn" : ""}`}
+                    className={`w-full font-bold ${tier.highlight ? "brand-gradient text-primary-foreground shine-btn" : ""}`}
                     variant={tier.highlight ? "default" : "outline"}
                     disabled={tier.disabled || upgradeMutation.isPending}
                     onClick={() => handlePlanClick(tier.name, (tier as any).freeLink)}
@@ -231,8 +231,8 @@ export default function Home() {
 
           {/* Referral callout */}
           <div className="mt-8 p-5 rounded-2xl border border-dashed border-primary/30 bg-primary/5 flex items-start gap-4">
-            <div className="w-10 h-10 crimson-gradient rounded-xl flex items-center justify-center flex-shrink-0">
-              <Gift className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+            <div className="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center flex-shrink-0">
+              <Gift className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
               <p className="font-bold text-sm mb-1">Earn $4.99 for every member you refer</p>
@@ -249,7 +249,7 @@ export default function Home() {
       <section className="py-20 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <Badge className="crimson-gradient text-[hsl(38,20%,96%)] font-bold mb-4 px-4 py-1.5 text-xs tracking-widest uppercase">
+            <Badge className="brand-gradient text-primary-foreground font-bold mb-4 px-4 py-1.5 text-xs tracking-widest uppercase">
               Why List With Us?
             </Badge>
             <h2 className="text-3xl font-black mb-3">What's In It for Your Business?</h2>
@@ -294,8 +294,8 @@ export default function Home() {
               },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="p-6 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors card-hover">
-                <div className="w-11 h-11 crimson-gradient rounded-xl flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+                <div className="w-11 h-11 brand-gradient rounded-xl flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <h3 className="font-bold text-sm mb-2 text-foreground">{title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
@@ -315,7 +315,7 @@ export default function Home() {
                   <tr className="border-b border-border bg-muted/30">
                     <th className="text-left px-6 py-3 text-muted-foreground font-semibold text-xs uppercase tracking-wide w-1/2">Feature</th>
                     <th className="px-6 py-3 text-center font-black text-xs uppercase tracking-wide w-1/4">
-                      <span className="crimson-text">Cornerstone</span>
+                      <span className="gold-text">Cornerstone</span>
                       <div className="text-[10px] font-normal text-muted-foreground mt-0.5">From $59.99</div>
                     </th>
                     <th className="px-6 py-3 text-center text-muted-foreground font-semibold text-xs uppercase tracking-wide w-1/4">
@@ -373,7 +373,7 @@ export default function Home() {
                 Pricing compared to <span className="text-foreground font-semibold">Christian Blue ($399–$699/yr)</span> and the <span className="text-foreground font-semibold">US Christian Chamber ($348–$1,548/yr)</span>.
               </p>
               <Link href="/register">
-                <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn whitespace-nowrap">
+                <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn whitespace-nowrap">
                   List My Business <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
                 </Button>
               </Link>
@@ -458,7 +458,7 @@ export default function Home() {
                 <Card key={b.id} className="card-hover" data-testid={`card-business-${b.id}`}>
                   <CardContent className="p-5">
                     <div className="flex items-start gap-3 mb-3">
-                      <div className="w-10 h-10 crimson-gradient rounded-lg flex items-center justify-center text-sm font-black text-[hsl(38,20%,96%)] flex-shrink-0">
+                      <div className="w-10 h-10 brand-gradient rounded-lg flex items-center justify-center text-sm font-black text-primary-foreground flex-shrink-0">
                         {b.businessName[0]}
                       </div>
                       <div>
@@ -493,8 +493,8 @@ export default function Home() {
               { icon: Gift, title: "Referrals That Pay", desc: "Every member you bring in earns you $4.99 off your next renewal. Share your link — it pays." },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="text-center p-6 rounded-xl border border-border hover:border-primary/30 transition-colors">
-                <div className="w-12 h-12 crimson-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
-                  <Icon className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+                <div className="w-12 h-12 brand-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Icon className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <h3 className="font-bold text-sm mb-2">{title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
@@ -520,7 +520,7 @@ export default function Home() {
                 </p>
               )}
               <Link href="/register">
-                <Button size="lg" className="crimson-gradient text-[hsl(38,20%,96%)] font-black text-base px-10 h-12 shine-btn" data-testid="btn-cta-join">
+                <Button size="lg" className="brand-gradient text-primary-foreground font-black text-base px-10 h-12 shine-btn" data-testid="btn-cta-join">
                   Join Now <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </Link>

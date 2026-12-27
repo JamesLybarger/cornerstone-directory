@@ -145,7 +145,7 @@ export default function ListBusiness() {
           <Lock className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-xl font-black mb-2">Sign in required</h2>
           <p className="text-muted-foreground mb-6 text-sm">You must be logged in to list a business.</p>
-          <Link href="/login"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">Sign In</Button></Link>
+          <Link href="/login"><Button className="brand-gradient text-primary-foreground font-bold">Sign In</Button></Link>
         </div>
       </div>
     );
@@ -161,7 +161,7 @@ export default function ListBusiness() {
             Business listings are available to Founding and Annual members. Join today and get listed in the Cornerstone Directory.
           </p>
           <div className="flex gap-3 justify-center">
-            <Link href="/register"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">Become a Member</Button></Link>
+            <Link href="/register"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
             <Link href="/dashboard"><Button variant="outline">Back to Dashboard</Button></Link>
           </div>
         </div>
@@ -190,8 +190,8 @@ export default function ListBusiness() {
           </Button>
         </Link>
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 crimson-gradient rounded-xl flex items-center justify-center">
-            <Building2 className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+          <div className="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
             <h1 className="text-2xl font-black leading-none" data-testid="heading-list-business">
@@ -334,7 +334,7 @@ export default function ListBusiness() {
             <div className="flex gap-3 pt-2">
               <Button
                 type="submit"
-                className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn flex-1"
+                className="brand-gradient text-primary-foreground font-bold shine-btn flex-1"
                 disabled={mutation.isPending || isSubmitting}
                 data-testid="btn-submit-listing"
               >

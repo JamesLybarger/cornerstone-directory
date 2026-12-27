@@ -63,8 +63,8 @@ export default function Marketplace() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 crimson-gradient rounded-xl flex items-center justify-center">
-              <Store className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+            <div className="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center">
+              <Store className="w-5 h-5 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-black">Member Marketplace</h1>
           </div>
@@ -83,14 +83,14 @@ export default function Marketplace() {
           )}
           {isPaid && (
             <Link href="/seller/new-listing">
-              <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn" data-testid="btn-new-listing">
+              <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn" data-testid="btn-new-listing">
                 <Plus className="w-3.5 h-3.5 mr-1.5" /> Sell a Product
               </Button>
             </Link>
           )}
           {!user && (
             <Link href="/register">
-              <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">
+              <Button size="sm" className="brand-gradient text-primary-foreground font-bold">
                 Join to Sell
               </Button>
             </Link>
@@ -136,7 +136,7 @@ export default function Marketplace() {
           </p>
           {isPaid && (
             <Link href="/seller/new-listing">
-              <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">
+              <Button className="brand-gradient text-primary-foreground font-bold shine-btn">
                 <Plus className="w-4 h-4 mr-2" /> List Your First Product
               </Button>
             </Link>
@@ -192,7 +192,7 @@ export default function Marketplace() {
             Founding and Annual members can sell digital products here and keep <strong className="text-foreground">94% of every sale</strong> — the lowest platform fee in the market.
           </p>
           <Link href="/register">
-            <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">Become a Member</Button>
+            <Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button>
           </Link>
         </div>
       )}

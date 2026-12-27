@@ -33,8 +33,8 @@ export default function Store() {
         </p>
         {/* Coming Soon Banner */}
         <div className="mt-6 p-5 rounded-xl border border-primary/40 bg-primary/5 flex items-start gap-4">
-          <div className="w-10 h-10 crimson-gradient rounded-full flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+          <div className="w-10 h-10 brand-gradient rounded-full flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
             <p className="font-black text-foreground text-base mb-1">Store Coming Soon</p>
@@ -53,7 +53,7 @@ export default function Store() {
             key={cat}
             variant={activeCategory === cat ? "default" : "outline"}
             size="sm"
-            className={`capitalize ${activeCategory === cat ? "crimson-gradient text-[hsl(38,20%,96%)] font-bold" : ""}`}
+            className={`capitalize ${activeCategory === cat ? "brand-gradient text-primary-foreground font-bold" : ""}`}
             onClick={() => setActiveCategory(cat)}
             data-testid={`filter-${cat}`}
           >

@@ -48,8 +48,8 @@ export default function Booking() {
 
   if (booked) return (
     <div className="max-w-lg mx-auto px-4 sm:px-6 py-24 text-center">
-      <div className="w-16 h-16 crimson-gradient rounded-full flex items-center justify-center mx-auto mb-6">
-        <CheckCircle className="w-8 h-8 text-[hsl(38,20%,96%)]" />
+      <div className="w-16 h-16 brand-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+        <CheckCircle className="w-8 h-8 text-primary-foreground" />
       </div>
       <h2 className="text-3xl font-black mb-3">Session Requested!</h2>
       <p className="text-muted-foreground mb-2">Your coaching session request has been submitted. A Cornerstone Directory advisor will reach out to confirm within 24 hours.</p>
@@ -83,8 +83,8 @@ export default function Booking() {
                 data-testid={`card-session-${id}`}
               >
                 <CardContent className="p-4 flex gap-4 items-start">
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${selectedType === id ? "crimson-gradient" : "bg-muted"}`}>
-                    <Icon className={`w-5 h-5 ${selectedType === id ? "text-[hsl(38,20%,96%)]" : "text-muted-foreground"}`} />
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${selectedType === id ? "brand-gradient" : "bg-muted"}`}>
+                    <Icon className={`w-5 h-5 ${selectedType === id ? "text-primary-foreground" : "text-muted-foreground"}`} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
@@ -159,7 +159,7 @@ export default function Booking() {
             </div>
             <Button
               type="submit"
-              className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-black shine-btn h-11"
+              className="w-full brand-gradient text-primary-foreground font-black shine-btn h-11"
               disabled={booking.isPending}
               data-testid="btn-submit-booking"
             >

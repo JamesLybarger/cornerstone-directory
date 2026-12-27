@@ -66,7 +66,7 @@ export default function Dashboard() {
         <h2 className="text-xl font-black mb-2">Sign in to view your dashboard</h2>
         <p className="text-muted-foreground mb-6 text-sm">Your personalized faith business hub.</p>
         <div className="flex gap-3 justify-center">
-          <Link href="/login"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">Sign In</Button></Link>
+          <Link href="/login"><Button className="brand-gradient text-primary-foreground font-bold">Sign In</Button></Link>
           <Link href="/register"><Button variant="outline">Join Now</Button></Link>
         </div>
       </div>
@@ -105,8 +105,8 @@ export default function Dashboard() {
       {/* Payment success banner */}
       {paymentStatus === "success" && (
         <div className="mb-8 p-5 rounded-xl border border-primary/40 bg-primary/5 flex items-start gap-4">
-          <div className="w-10 h-10 crimson-gradient rounded-full flex items-center justify-center shrink-0">
-            <PartyPopper className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+          <div className="w-10 h-10 brand-gradient rounded-full flex items-center justify-center shrink-0">
+            <PartyPopper className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
             <p className="font-black text-foreground text-base mb-0.5">Payment confirmed — welcome to Cornerstone Directory!</p>
@@ -122,7 +122,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-10">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 crimson-gradient rounded-xl flex items-center justify-center text-base font-black text-[hsl(38,20%,96%)]">
+            <div className="w-12 h-12 brand-gradient rounded-xl flex items-center justify-center text-base font-black text-primary-foreground">
               {user.firstName[0]}{user.lastName[0]}
             </div>
             <div>
@@ -147,7 +147,7 @@ export default function Dashboard() {
             <Link href="/list-business">
               <Button
                 size="sm"
-                className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn"
+                className="brand-gradient text-primary-foreground font-bold shine-btn"
                 data-testid="btn-list-business"
               >
                 {myBusiness
@@ -166,15 +166,15 @@ export default function Dashboard() {
       {/* Upgrade prompt for free members */}
       {!isPaid && (
         <div className="mb-8 p-5 rounded-2xl border border-primary/30 bg-card flex items-start gap-4">
-          <div className="w-10 h-10 crimson-gradient rounded-xl flex items-center justify-center flex-shrink-0">
-            <Users className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+          <div className="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center flex-shrink-0">
+            <Users className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
             <h3 className="font-bold text-sm mb-1">Upgrade to list your business</h3>
             <p className="text-sm text-muted-foreground mb-3">Paid members can list their business, unlock premium resources, and earn referral credits.</p>
             <Button
               size="sm"
-              className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn"
+              className="brand-gradient text-primary-foreground font-bold shine-btn"
               onClick={() => {
                 window.location.hash = "/";
                 setTimeout(() => document.getElementById("membership-plans")?.scrollIntoView({ behavior: "smooth" }), 200);
@@ -197,8 +197,8 @@ export default function Dashboard() {
           <Link key={label} href={href}>
             <Card className="card-hover cursor-pointer" data-testid={`stat-card-${label.toLowerCase()}`}>
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="w-9 h-9 crimson-gradient rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-4 h-4 text-[hsl(38,20%,96%)]" />
+                <div className="w-9 h-9 brand-gradient rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-4 h-4 text-primary-foreground" />
                 </div>
                 <div>
                   <div className="text-lg font-black">{value}</div>

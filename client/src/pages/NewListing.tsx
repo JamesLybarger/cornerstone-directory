@@ -118,7 +118,7 @@ export default function NewListing() {
       <div>
         <Lock className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Sign in required</h2>
-        <Link href="/login"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold">Sign In</Button></Link>
+        <Link href="/login"><Button className="brand-gradient text-primary-foreground font-bold">Sign In</Button></Link>
       </div>
     </div>
   );
@@ -129,7 +129,7 @@ export default function NewListing() {
         <Lock className="w-10 h-10 text-primary mx-auto mb-4" />
         <h2 className="text-xl font-black mb-2">Paid membership required</h2>
         <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">Upgrade to start selling in the marketplace.</p>
-        <Link href="/register"><Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn">Become a Member</Button></Link>
+        <Link href="/register"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
       </div>
     </div>
   );
@@ -143,8 +143,8 @@ export default function NewListing() {
       </Link>
 
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 crimson-gradient rounded-xl flex items-center justify-center">
-          <Upload className="w-5 h-5 text-[hsl(38,20%,96%)]" />
+        <div className="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center">
+          <Upload className="w-5 h-5 text-primary-foreground" />
         </div>
         <div>
           <h1 className="text-2xl font-black leading-none">New Product Listing</h1>
@@ -246,7 +246,7 @@ export default function NewListing() {
             <div className="flex gap-3 pt-2">
               <Button
                 type="submit"
-                className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn flex-1"
+                className="brand-gradient text-primary-foreground font-bold shine-btn flex-1"
                 disabled={mutation.isPending || !uploadedFile}
                 data-testid="btn-submit-listing"
               >

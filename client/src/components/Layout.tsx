@@ -6,6 +6,8 @@ import {
   Menu, X, BookOpen, ShoppingBag, Users, Store,
   Library, LayoutDashboard, LogIn, LogOut, UserPlus, ChevronDown, UserCog, ShieldAlert
 } from "lucide-react";
+import logoMark from "@/assets/cornerstone-mark.webp";
+import logoFull from "@/assets/cornerstone-logo.webp";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -18,25 +20,6 @@ const navLinks = [
   { href: "/resources", label: "Resources", icon: Library },
 ];
 
-// Cornerstone logo mark — a stylized stone arch / cornerstone block
-function CornerstoneMark({ size = 20 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" width={size} height={size} aria-label="Cornerstone Directory">
-      {/* Base stone block */}
-      <rect x="3" y="14" width="18" height="7" rx="1" fill="currentColor" fillOpacity="0.85"/>
-      {/* Left pillar */}
-      <rect x="3" y="8" width="5" height="7" rx="0.5" fill="currentColor" fillOpacity="0.65"/>
-      {/* Right pillar */}
-      <rect x="16" y="8" width="5" height="7" rx="0.5" fill="currentColor" fillOpacity="0.65"/>
-      {/* Keystone / arch top */}
-      <path d="M8 8 Q12 3 16 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
-      {/* Cross in center stone */}
-      <line x1="12" y1="15.5" x2="12" y2="19.5" stroke="hsl(25,20%,7%)" strokeWidth="1.5" strokeLinecap="round"/>
-      <line x1="10" y1="17.5" x2="14" y2="17.5" stroke="hsl(25,20%,7%)" strokeWidth="1.5" strokeLinecap="round"/>
-    </svg>
-  );
-}
-
 export default function Layout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
@@ -47,7 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* TOP BAR */}
-      <div className="w-full bg-[hsl(0,65%,40%)] text-[hsl(38,20%,96%)] text-xs font-semibold text-center py-1.5 tracking-wide">
+      <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
         🪨 First 500 Founding Members: Lifetime Access at $59.99 —{' '}
         <span className="underline font-bold">Limited spots remaining!</span>
       </div>
@@ -57,12 +40,10 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
           {/* LOGO */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 crimson-gradient rounded-lg flex items-center justify-center shadow-lg text-[hsl(38,20%,96%)]">
-              <CornerstoneMark size={18} />
-            </div>
+            <img src={logoMark} alt="" width={256} height={163} className="h-8 w-auto" />
             <div>
-              <span className="font-heading font-900 text-sm text-foreground block leading-none">Cornerstone</span>
-              <span className="font-heading font-700 text-xs gold-text block leading-none">Directory</span>
+              <span className="font-display font-bold text-base uppercase tracking-wide text-[hsl(var(--cream))] block leading-none">Cornerstone</span>
+              <span className="font-display font-bold text-[10px] uppercase tracking-[0.32em] gold-text block leading-none mt-1">Directory</span>
             </div>
           </Link>
 
@@ -87,7 +68,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="gap-2 text-sm" data-testid="user-menu">
-                    <div className="w-7 h-7 crimson-gradient rounded-full flex items-center justify-center text-xs font-bold text-[hsl(38,20%,96%)]">
+                    <div className="w-7 h-7 brand-gradient rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground">
                       {user.firstName[0]}{user.lastName[0]}
                     </div>
                     <span>{user.firstName}</span>
@@ -138,7 +119,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn" data-testid="btn-register">
+                  <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn" data-testid="btn-register">
                     <UserPlus className="w-4 h-4 mr-1.5" /> Join Now
                   </Button>
                 </Link>
@@ -199,7 +180,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     </Button>
                   </Link>
                   <Link href="/register" onClick={() => setMobileOpen(false)}>
-                    <Button size="sm" className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-bold">
+                    <Button size="sm" className="w-full brand-gradient text-primary-foreground font-bold">
                       <UserPlus className="w-4 h-4 mr-1.5" /> Join Now
                     </Button>
                   </Link>
@@ -219,12 +200,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <footer className="border-t border-border bg-card mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 crimson-gradient rounded-md flex items-center justify-center text-[hsl(38,20%,96%)]">
-                <CornerstoneMark size={16} />
-              </div>
-              <span className="font-heading font-800 text-sm">Cornerstone Directory</span>
-            </div>
+            <img src={logoFull} alt="Cornerstone Directory" width={480} height={480} className="w-36 h-36 mb-4" />
             <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
               The Christian business directory built so believers can find and support each other. Rooted in faith. Built for community.
             </p>

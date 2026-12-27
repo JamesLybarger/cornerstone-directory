@@ -71,12 +71,12 @@ export default function Directory() {
         <Dialog open={listOpen} onOpenChange={setListOpen}>
           <DialogTrigger asChild>
             {user && user.membershipTier !== "free" ? (
-              <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn flex-shrink-0" data-testid="btn-list-business">
+              <Button className="brand-gradient text-primary-foreground font-bold shine-btn flex-shrink-0" data-testid="btn-list-business">
                 <Plus className="w-4 h-4 mr-1.5" /> List My Business
               </Button>
             ) : (
               <Link href="/register">
-                <Button className="crimson-gradient text-[hsl(38,20%,96%)] font-bold shine-btn flex-shrink-0" data-testid="btn-list-cta">
+                <Button className="brand-gradient text-primary-foreground font-bold shine-btn flex-shrink-0" data-testid="btn-list-cta">
                   <Plus className="w-4 h-4 mr-1.5" /> Join to List My Business
                 </Button>
               </Link>
@@ -131,7 +131,7 @@ export default function Directory() {
                 <Label>Email</Label>
                 <Input {...register("email")} type="email" placeholder="contact@business.com" data-testid="input-email" />
               </div>
-              <Button type="submit" className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-bold" disabled={addBusiness.isPending} data-testid="btn-submit-business">
+              <Button type="submit" className="w-full brand-gradient text-primary-foreground font-bold" disabled={addBusiness.isPending} data-testid="btn-submit-business">
                 {addBusiness.isPending ? "Listing..." : "List My Business — Free"}
               </Button>
             </form>
@@ -174,7 +174,7 @@ export default function Directory() {
             <Card key={b.id} className="card-hover" data-testid={`card-biz-${b.id}`}>
               <CardContent className="p-5">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-11 h-11 crimson-gradient rounded-xl flex items-center justify-center text-base font-black text-[hsl(38,20%,96%)] flex-shrink-0">
+                  <div className="w-11 h-11 brand-gradient rounded-xl flex items-center justify-center text-base font-black text-primary-foreground flex-shrink-0">
                     {b.businessName[0]}
                   </div>
                   <div className="min-w-0">

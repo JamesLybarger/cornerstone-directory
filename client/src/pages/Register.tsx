@@ -113,8 +113,8 @@ export default function Register() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-16 text-center">
         <div className="max-w-md">
-          <div className="w-16 h-16 crimson-gradient rounded-full flex items-center justify-center mx-auto mb-6">
-            <CreditCard className="w-8 h-8 text-[hsl(38,20%,96%)]" />
+          <div className="w-16 h-16 brand-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+            <CreditCard className="w-8 h-8 text-primary-foreground" />
           </div>
           <h2 className="text-2xl font-black mb-2">Account Created!</h2>
           <p className="text-muted-foreground mb-6">
@@ -135,7 +135,7 @@ export default function Register() {
                 href={checkoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-black text-sm text-[hsl(38,20%,96%)] crimson-gradient"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-black text-sm text-primary-foreground brand-gradient"
               >
                 <CreditCard className="w-4 h-4" />
                 Complete Payment on Stripe →
@@ -161,8 +161,8 @@ export default function Register() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 crimson-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
-            <UserPlus className="w-6 h-6 text-[hsl(38,20%,96%)]" />
+          <div className="w-12 h-12 brand-gradient rounded-xl flex items-center justify-center mx-auto mb-4">
+            <UserPlus className="w-6 h-6 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-black mb-1">Join the Network</h1>
           <p className="text-sm text-muted-foreground">Connect with Christian entrepreneurs across America</p>
@@ -251,7 +251,7 @@ export default function Register() {
 
               <Button
                 type="submit"
-                className="w-full crimson-gradient text-[hsl(38,20%,96%)] font-black shine-btn h-11"
+                className="w-full brand-gradient text-primary-foreground font-black shine-btn h-11"
                 disabled={isLoading || checkoutMutation.isPending}
                 data-testid="btn-submit-register"
               >
