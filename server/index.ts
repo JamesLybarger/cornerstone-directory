@@ -11,6 +11,14 @@ import { sessionMiddleware } from "./auth";
 const app = express();
 const httpServer = createServer(app);
 
+// Send page visits on www to the main address so sign-ins aren't split across two hosts.
+app.use((req, res, next) => {
+  if (req.hostname === "www.cornerstonedirectory.com" && (req.method === "GET" || req.method === "HEAD")) {
+    return res.redirect(301, `https://cornerstonedirectory.com${req.originalUrl}`);
+  }
+  next();
+});
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
