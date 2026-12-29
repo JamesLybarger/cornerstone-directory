@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHURCH_PRICE_CENTS, CHURCH_CAMPAIGN, isBusinessMember, isVerifiedChurchPayment } from "../shared/church-policy.ts";
+import { CHURCH_PRICE_CENTS, CHURCH_CAMPAIGN, isBusinessMember, isVerifiedChurchPayment, churchInitialStatus } from "../shared/church-policy.ts";
 
 const payment = {
   mode: "payment", payment_status: "paid", amount_total: 2999,
@@ -20,4 +20,9 @@ test("reject unpaid, wrong amount, currency, recurring, or unrelated events",()=
     {mode:"subscription"},{metadata:null},{metadata:{purpose:"membership",campaign:CHURCH_CAMPAIGN}},
     {metadata:{purpose:"church_listing",campaign:"other"}}
   ]) assert.equal(isVerifiedChurchPayment({...payment,...variant}),false);
+});
+
+test("paid registrations go straight to checkout and complimentary requests await review",()=>{
+  assert.equal(churchInitialStatus("paid"),"approved");
+  assert.equal(churchInitialStatus("organizing"),"pending");
 });

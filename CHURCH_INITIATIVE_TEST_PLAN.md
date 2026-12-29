@@ -4,18 +4,18 @@ This branch adds a separate church listing rather than a new paid business tier.
 
 ## Proposed operation
 1. Share /#/arizona-church-initiative when the campaign is authorized.
-2. Pastor submits information and participation details, accepting separate terms.
-3. Administrator opens /#/admin/churches, verifies participation and approves the $29.99 offer or grants complimentary access only for a verified organizing church.
-4. Administrator uses the email link to notify the applicant; automatic notification is not implemented.
-5. Pastor returns to /#/church-dashboard to complete approved checkout or manage the complimentary listing.
+2. Pastor registers, confirms Awake AZ participation and authority, accepts separate terms, then proceeds directly to $29.99 checkout.
+3. Only organizing churches requesting complimentary listings wait for administrator verification at /#/admin/churches. Administrator may grant free access, decline, or offer paid checkout instead (no automatic charge).
+4. Confirmed payments activate listings automatically. Administrators can remove invalid active listings while preserving the payment record.
+5. Pastor can resume cancelled or unavailable checkout or manage the listing at /#/church-dashboard.
 6. Only verified paid and complimentary listings are publicly visible in /#/churches.
 7. Full refunds deactivate the listing once the verified Stripe charge.refunded event arrives. Church listing fees are non-refundable except where required by law or the covered exceptions in Section 6 of the existing refund policy; no voluntary refund window.
 
 ## Required before deployment
-- Verify the non-refundable fee is disclosed on registration, the approval dashboard and Stripe checkout; review the separate church terms.
+- Verify the non-refundable fee is disclosed on registration, the church dashboard and Stripe checkout; review the separate church terms.
 - Use a distinct non-production Railway service/database and Stripe test credentials. Never point this test at the live database or use real cards.
 - Confirm Stripe webhook subscriptions include checkout.session.completed, checkout.session.async_payment_succeeded (if applicable), and charge.refunded. Test delivery and retry.
-- Test paid registration, abandoned checkout/resume, duplicate submissions, replay of payment, rejected applications, complimentary grant, refund, owner-only editing and non-admin review denial.
+- Test paid registration, abandoned checkout/resume, duplicate submissions, replay of payment, declined complimentary requests, complimentary grant, and removal of invalid active listings, refund, owner-only editing and non-admin review denial.
 - Confirm no paid/complimentary church action changes the existing founding counter, creates a referral entry, grants marketplace/seller permissions, or overwrites an existing business membership.
 - Test normal business registration and qualifying referral behavior separately (no changes to existing business price or tier allocation policy).
 - Test Safari on iPhone, desktop layout and sign-in after registration; verify that private account email and eligibility notes are not in public JSON.

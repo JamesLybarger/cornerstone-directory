@@ -15,8 +15,8 @@ type Listing = {
   status?:string; participation?:string; account_email?:string; amount_cents?:number;
 };
 const statusLabels: Record<string,string> = {
-  pending:"Awaiting eligibility review", approved:"Approved — payment required", active_paid:"Lifetime listing active",
-  active_complimentary:"Complimentary lifetime listing active", declined:"Not approved", refunded:"Refunded — listing inactive",
+  pending:"Complimentary request pending", approved:"Ready for payment", active_paid:"Lifetime listing active",
+  active_complimentary:"Complimentary lifetime listing active", declined:"Not listed", refunded:"Refunded — listing inactive",
 };
 const editableFields=[
   ["pastor_name","Pastor or church representative",true],["website","Church website (https://)",false],
@@ -60,7 +60,7 @@ export function ChurchLanding(){
             <ul className="space-y-4 my-7 text-sm">
               {["Dedicated church listing and website link","Service times, contact information and location","Manage your church information","No founding member position or referral credits"].map(item=><li key={item} className="flex gap-3 items-start"><CheckCircle2 className="w-5 h-5 shrink-0 text-primary"/>{item}</li>)}
             </ul>
-            <p className="text-muted-foreground text-sm">Eligibility is reviewed before payment. Organizing churches may receive a complimentary listing after review.</p>
+            <p className="text-muted-foreground text-sm">Participating churches go straight to checkout. Organizing churches may request a complimentary lifetime listing.</p>
           </CardContent>
         </Card>
       </div>
@@ -68,7 +68,7 @@ export function ChurchLanding(){
     <section className="max-w-5xl mx-auto px-5 py-12">
       <h2 className="font-display text-3xl font-bold mb-6">How it works</h2>
       <div className="grid sm:grid-cols-3 gap-5">
-        {[["Apply","Tell us about your church and your participation in Awake AZ."],["Confirm","We review eligibility and contact you by email when your application is approved."],["Connect","Complete the one-time payment, or receive a complimentary organizing-church listing."]].map(([title,copy])=><Card key={title}><CardContent className="p-6"><h3 className="gold-text font-bold text-xl mb-2">{title}</h3><p className="text-muted-foreground leading-relaxed">{copy}</p></CardContent></Card>)}
+        {[["Register","Share your church information and confirm your participation in Awake AZ."],["Pay","Complete your secure one-time $29.99 payment. Organizing churches can request a complimentary listing."],["Connect","Your lifetime listing goes live automatically when payment is confirmed."]].map(([title,copy])=><Card key={title}><CardContent className="p-6"><h3 className="gold-text font-bold text-xl mb-2">{title}</h3><p className="text-muted-foreground leading-relaxed">{copy}</p></CardContent></Card>)}
       </div>
       <p className="mt-7 text-sm text-muted-foreground">This is an independent Cornerstone Directory initiative, not an official Awake AZ program or endorsement. Lifetime means for as long as Cornerstone Directory operates, subject to the <Link href="/church-terms" className="text-primary underline">church listing terms</Link>.</p>
       <Link href="/church-dashboard" className="inline-flex text-primary hover:underline mt-5">Already registered? Manage your church listing</Link>
@@ -102,30 +102,41 @@ export function ChurchRegister(){
   const qc=useQueryClient();
   const [busy,setBusy]=useState(false);
   const [err,setErr]=useState("");
+  const [choice,setChoice]=useState<"paid"|"organizing">("paid");
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setBusy(true);setErr("");
     const d=formData(e.currentTarget);
     const {firstName,lastName,email,password,...churchFields}=d;
-    const listing={...churchFields,terms:d.terms==="on",authorized:d.authorized==="on"};
+    const listing={...churchFields,listing_choice:choice,participating:d.participating==="on",terms:d.terms==="on",authorized:d.authorized==="on"};
     try{
-      await request("POST","/api/churches/apply",{listing,account:{firstName,lastName,email,password}});
-      await refreshUser();await qc.invalidateQueries({queryKey:["/api/churches/my"]});navigate("/church-dashboard");
+      const registered=await request("POST","/api/churches/apply",{listing,account:{firstName,lastName,email,password}});
+      await refreshUser().catch(()=>{});await qc.invalidateQueries({queryKey:["/api/churches/my"]});
+      if(registered.status==="approved"){
+        try {
+          const checkout=await request("POST","/api/churches/"+registered.id+"/checkout",{});
+          window.location.assign(checkout.url);
+        } catch { navigate("/church-dashboard?payment=unavailable"); }
+      } else navigate("/church-dashboard");
     }catch(e){setErr(errorText(e));await refreshUser();}finally{setBusy(false);}
   }
   return <main className="max-w-3xl mx-auto px-4 py-12">
     <Link href="/arizona-church-initiative" className="text-primary text-sm">Arizona Church Initiative</Link>
     <h1 className="font-display text-4xl font-bold mt-3">Register your church</h1>
-    <p className="text-muted-foreground mt-3 mb-7">No payment is collected until your church is approved. The standard offer is a one-time, non-refundable $29.99 fee; eligible organizing churches are complimentary.</p>
+    <p className="text-muted-foreground mt-3 mb-7">Register your participating church for a one-time, non-refundable $29.99 lifetime listing. Your listing activates automatically when payment is confirmed.</p>
     <form onSubmit={submit} className="space-y-6">
       {!user&&<Card><CardContent className="p-6 space-y-4"><h2 className="text-xl font-bold">Your account</h2><p className="text-sm text-muted-foreground">Already have an account? <Link href="/login?redirect=/church-register" className="text-primary underline">Sign in first</Link>.</p><div className="grid sm:grid-cols-2 gap-4"><Field name="firstName" label="First name" required/><Field name="lastName" label="Last name" required/><Field name="email" label="Account email (private)" required type="email"/><Field name="password" label="Password (at least 8 characters)" required type="password"/></div></CardContent></Card>}
-      <Card><CardContent className="p-6 space-y-4"><h2 className="text-xl font-bold">Church information</h2><p className="text-sm text-muted-foreground">These details appear publicly after approval and payment or a complimentary grant.</p>
+      <Card><CardContent className="p-6 space-y-4"><h2 className="text-xl font-bold">Church information</h2><p className="text-sm text-muted-foreground">These details appear publicly once your payment is confirmed or a complimentary listing is granted.</p>
       <Field name="church_name" label="Church name" required/><Field name="address" label="Street address" required/><div className="grid sm:grid-cols-3 gap-3"><Field name="city" label="City" required/><label className="block text-sm font-medium space-y-1.5"><span>State</span><Input value="Arizona" readOnly/></label><Field name="zip" label="ZIP code" required/></div>
       {editableFields.map(([name,label,required])=><Field key={name} name={name} label={label} required={required} type={name==="public_email"?"email":name==="website"||name==="logo_url"?"url":"text"}/>)}
       <Description/>
       </CardContent></Card>
-      <Card><CardContent className="p-6 space-y-4"><h2 className="text-xl font-bold">Eligibility</h2><label className="block text-sm font-medium space-y-2"><span>How is your church participating in Awake AZ? *</span><textarea name="participation" required maxLength={500} rows={3} className="w-full rounded-md border border-input bg-background p-3" placeholder="Briefly explain participation. Organizing churches may describe their role." /></label><label className="flex gap-3 text-sm items-start"><input type="checkbox" name="authorized" required className="mt-1 accent-[hsl(var(--primary))]"/>I am authorized to represent this church and publish the church information provided.</label><label className="flex gap-3 text-sm items-start"><input type="checkbox" name="terms" required className="mt-1 accent-[hsl(var(--primary))]"/><span>I accept the <Link href="/church-terms" target="_blank" className="text-primary underline">church listing terms</Link>, including the non-refundable one-time payment, no renewal fees, no founding position and no referral credits.</span></label></CardContent></Card>
+      <Card><CardContent className="p-6 space-y-4"><h2 className="text-xl font-bold">Choose your lifetime listing</h2>
+        <label className="flex gap-3 items-start rounded-md border border-input p-4"><input type="radio" name="listing_choice" checked={choice==="paid"} onChange={()=>setChoice("paid")} className="mt-1 accent-[hsl(var(--primary))]"/><span><strong>Participating church — $29.99</strong><span className="block text-sm text-muted-foreground">One payment, automatic listing activation after payment.</span></span></label>
+        <label className="flex gap-3 items-start rounded-md border border-input p-4"><input type="radio" name="listing_choice" checked={choice==="organizing"} onChange={()=>setChoice("organizing")} className="mt-1 accent-[hsl(var(--primary))]"/><span><strong>Organizing church — complimentary request</strong><span className="block text-sm text-muted-foreground">For churches helping organize Awake AZ. No payment is due while we confirm your role.</span></span></label>
+        {choice==="organizing"&&<label className="block text-sm font-medium space-y-2"><span>Briefly describe your organizing role *</span><textarea name="participation" required maxLength={500} rows={3} className="w-full rounded-md border border-input bg-background p-3" /></label>}
+        <label className="flex gap-3 text-sm items-start"><input type="checkbox" name="participating" required className="mt-1 accent-[hsl(var(--primary))]"/>Our Arizona church is participating in Awake AZ.</label><label className="flex gap-3 text-sm items-start"><input type="checkbox" name="authorized" required className="mt-1 accent-[hsl(var(--primary))]"/>I am authorized to represent this church and publish the church information provided.</label><label className="flex gap-3 text-sm items-start"><input type="checkbox" name="terms" required className="mt-1 accent-[hsl(var(--primary))]"/><span>I accept the <Link href="/church-terms" target="_blank" className="text-primary underline">church listing terms</Link>, including the non-refundable fee where applicable, no renewal fees, no founding position and no referral credits.</span></label></CardContent></Card>
       {err&&<p role="alert" className="text-red-400">{err}</p>}
-      <Button type="submit" disabled={busy} className="brand-gradient text-primary-foreground font-bold min-h-12 w-full">{busy?"Submitting…":"Submit Church Application"}</Button>
+      <Button type="submit" disabled={busy} className="brand-gradient text-primary-foreground font-bold min-h-12 w-full">{busy?"Working…":choice==="paid"?"Continue to $29.99 Checkout":"Request Complimentary Listing"}</Button>
     </form>
   </main>;
 }
@@ -146,11 +157,12 @@ export function ChurchDashboard(){
   return <main className="max-w-4xl mx-auto px-4 py-12">
     <div className="flex flex-wrap justify-between gap-3 items-center mb-6"><h1 className="font-display text-4xl font-bold">Your church listings</h1><Link href="/church-register"><Button variant="outline">Add a Church</Button></Link></div>
     {payment==="success"&&<p className="p-4 mb-4 border border-primary/40 rounded-md">Thank you. We are confirming your payment securely. Your listing becomes active after verification.</p>}
-    {payment==="cancelled"&&<p className="p-4 mb-4 border rounded-md">Checkout was cancelled. You can resume payment from your approved listing.</p>}
+    {payment==="cancelled"&&<p className="p-4 mb-4 border rounded-md">Checkout was cancelled. You can resume payment from your church dashboard.</p>}
+    {payment==="unavailable"&&<p className="p-4 mb-4 border rounded-md">Your registration is saved. Checkout could not open; please use the payment button below to retry.</p>}
     {err&&<p role="alert" className="text-red-400 mb-4">{err}</p>}
-    {isLoading?<p>Loading…</p>:isError?<Button onClick={()=>refetch()}>Retry</Button>:!listings.length?<p className="text-muted-foreground">You have no church applications yet.</p>:listings.map(c=><Card className="mb-4" key={c.id}><CardContent className="p-6 space-y-4">
+    {isLoading?<p>Loading…</p>:isError?<Button onClick={()=>refetch()}>Retry</Button>:!listings.length?<p className="text-muted-foreground">You have no church listings yet.</p>:listings.map(c=><Card className="mb-4" key={c.id}><CardContent className="p-6 space-y-4">
       <div className="flex flex-wrap justify-between gap-3 items-start"><div><h2 className="font-bold text-xl">{c.church_name}</h2><p className="text-sm text-muted-foreground">{c.address}, {c.city}, Arizona {c.zip}</p></div><span className="rounded-md bg-primary/10 text-primary text-sm px-3 py-2">{statusLabels[c.status||""]||c.status}</span></div>
-      {c.status==="pending"&&<p className="text-muted-foreground text-sm">We will review your participation. No payment is due yet.</p>}
+      {c.status==="pending"&&<p className="text-muted-foreground text-sm">We will confirm your organizing role for the complimentary listing. No payment is due yet.</p>}
       {c.status==="approved"&&<div className="space-y-2"><p className="text-sm text-muted-foreground">The $29.99 lifetime listing fee is non-refundable except where required by law or the applicable covered exceptions in our refund policy.</p><Button disabled={busy} onClick={()=>checkout(c.id)} className="brand-gradient text-primary-foreground">Pay $29.99 Once</Button></div>}
       {["active_paid","active_complimentary"].includes(c.status||"")&&<p className="text-sm text-muted-foreground">Your church appears in the public directory. No annual renewals or referral credits.</p>}
       {["pending","approved","active_paid","active_complimentary"].includes(c.status||"")&&<Button variant="outline" onClick={()=>setEditing(editing===c.id?null:c.id)}>{editing===c.id?"Cancel Editing":"Edit Contact & Service Details"}</Button>}
@@ -163,22 +175,23 @@ export function ChurchAdmin(){
   const {user}=useAuth();const qc=useQueryClient();const [busy,setBusy]=useState(false);const [err,setErr]=useState("");
   const {data:listings=[],isLoading,isError,refetch}=useQuery<Listing[]>({queryKey:["/api/admin/churches",user?.id],queryFn:()=>request("GET","/api/admin/churches"),enabled:user?.role==="admin",staleTime:0});
   async function review(c:Listing,action:string){
-    const wording=action==="grant_complimentary"?"Grant this verified organizing church a complimentary lifetime listing?":action==="approve_paid"?"Approve this verified participating church for the $29.99 listing?":"Decline this application?";
+    const wording=action==="remove_listing"?"Remove this listing from the public directory? The payment record will be retained.":action==="grant_complimentary"?"Grant this verified organizing church a complimentary lifetime listing?":action==="approve_paid"?"Offer this church the standard $29.99 listing instead?":"Decline this complimentary request?";
     if(!window.confirm(wording))return;
     setBusy(true);setErr("");try{await request("POST","/api/admin/churches/"+c.id+"/review",{action});await qc.invalidateQueries({queryKey:["/api/admin/churches"]});await qc.invalidateQueries({queryKey:["/api/churches"]});}catch(e){setErr(errorText(e));}finally{setBusy(false);}
   }
   if(user?.role!=="admin")return <main className="max-w-xl mx-auto p-10"><h1 className="text-xl font-bold">Administrator access required</h1><Link href="/login?redirect=/admin/churches" className="text-primary underline">Sign in</Link></main>;
-  return <main className="max-w-5xl mx-auto px-4 py-10"><Link href="/admin" className="text-primary text-sm">Back to Admin</Link><h1 className="font-display text-4xl font-bold my-4">Church applications</h1><p className="text-muted-foreground mb-6">Verify each church's participation before approving. Complimentary listings are only for confirmed organizing churches. Send status updates by email.</p>{err&&<p role="alert" className="text-red-400">{err}</p>}
-    {isLoading?<p>Loading…</p>:isError?<Button onClick={()=>refetch()}>Retry</Button>:!listings.length?<p>No applications.</p>:listings.map(c=><Card key={c.id} className="mb-4"><CardContent className="p-6 space-y-3"><h2 className="font-bold text-xl">{c.church_name}</h2><p>{c.pastor_name} · {c.city}, AZ</p><p className="text-muted-foreground text-sm">{c.address} {c.zip}</p><p className="text-sm whitespace-pre-line">{c.participation}</p><p className="text-primary text-sm">{statusLabels[c.status||""]||c.status}</p>
-      {c.status==="pending"&&<div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={()=>review(c,"approve_paid")}>Approve $29.99</Button><Button variant="outline" disabled={busy} onClick={()=>review(c,"grant_complimentary")}>Grant Complimentary</Button><Button variant="destructive" disabled={busy} onClick={()=>review(c,"decline")}>Decline</Button></div>}
-      {c.account_email&&<a className="text-primary underline text-sm" href={"mailto:"+c.account_email+"?subject="+encodeURIComponent("Cornerstone Directory — Church listing update")+"&body="+encodeURIComponent("Hello,\n\nYour church application status: "+(statusLabels[c.status||""]||c.status)+".\n\nManage your listing at https://cornerstonedirectory.com/#/church-dashboard.\n\nCornerstone Directory")}>Email church representative</a>}
+  return <main className="max-w-5xl mx-auto px-4 py-10"><Link href="/admin" className="text-primary text-sm">Back to Admin</Link><h1 className="font-display text-4xl font-bold my-4">Church listings</h1><p className="text-muted-foreground mb-6">Participating churches activate automatically after payment. Review only complimentary requests from organizing churches, and remove invalid listings if necessary.</p>{err&&<p role="alert" className="text-red-400">{err}</p>}
+    {isLoading?<p>Loading…</p>:isError?<Button onClick={()=>refetch()}>Retry</Button>:!listings.length?<p>No listings.</p>:listings.map(c=><Card key={c.id} className="mb-4"><CardContent className="p-6 space-y-3"><h2 className="font-bold text-xl">{c.church_name}</h2><p>{c.pastor_name} · {c.city}, AZ</p><p className="text-muted-foreground text-sm">{c.address} {c.zip}</p><p className="text-sm whitespace-pre-line">{c.participation}</p><p className="text-primary text-sm">{statusLabels[c.status||""]||c.status}</p>
+      {c.status==="pending"&&<div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={()=>review(c,"approve_paid")}>Offer $29.99 Instead</Button><Button variant="outline" disabled={busy} onClick={()=>review(c,"grant_complimentary")}>Grant Complimentary</Button><Button variant="destructive" disabled={busy} onClick={()=>review(c,"decline")}>Decline Request</Button></div>}
+      {["active_paid","active_complimentary"].includes(c.status||"")&&<Button variant="destructive" disabled={busy} onClick={()=>review(c,"remove_listing")}>Remove Listing</Button>}
+      {c.account_email&&<a className="text-primary underline text-sm" href={"mailto:"+c.account_email+"?subject="+encodeURIComponent("Cornerstone Directory — Church listing update")+"&body="+encodeURIComponent("Hello,\n\nYour church listing status: "+(statusLabels[c.status||""]||c.status)+".\n\nManage your listing at "+window.location.origin+"/#/church-dashboard.\n\nCornerstone Directory")}>Email church representative</a>}
     </CardContent></Card>)}
   </main>;
 }
 export function ChurchTerms(){
   return <main className="max-w-3xl mx-auto px-5 py-12 space-y-5"><ShieldCheck className="w-8 h-8 text-primary"/><h1 className="font-display font-bold text-4xl">Church listing terms</h1><p className="text-muted-foreground">Arizona Church Initiative · Cornerstone Directory LLC</p>
-    <h2 className="text-xl font-bold">Eligibility and representation</h2><p>Participating Awake AZ churches may apply. The applicant must have authority to act for the church, provide accurate information, and approve publication of the listing. Cornerstone Directory reviews eligibility independently. This initiative is not an official Awake AZ endorsement.</p>
-    <h2 className="text-xl font-bold">Lifetime listing</h2><p>The standard price is $29.99 in US dollars, payable once after approval. There are no annual renewals. Verified organizing churches may receive complimentary access at administrator discretion. Lifetime means as long as Cornerstone Directory operates and the listing remains in good standing. This listing does not include a business membership, a founding member position or referral credits.</p>
+    <h2 className="text-xl font-bold">Eligibility and representation</h2><p>Participating Arizona churches may register by confirming their participation in Awake AZ. The representative must have authority to act for the church, provide accurate information, and authorize publication. Cornerstone Directory may verify eligibility when necessary and remove invalid listings. This initiative is not an official Awake AZ endorsement.</p>
+    <h2 className="text-xl font-bold">Lifetime listing</h2><p>The standard price is $29.99 in US dollars, payable once at checkout. Paid listings activate automatically after secure payment confirmation. There are no annual renewals. Organizing churches may request complimentary access, subject to administrator confirmation. Lifetime means as long as Cornerstone Directory operates and the listing remains in good standing. This listing does not include a business membership, a founding member position or referral credits.</p>
     <h2 className="text-xl font-bold">Information and conduct</h2><p>Church representatives may update public contact and service information. The church account email and participation details are used for administration, not displayed publicly. Representatives must keep published information accurate, respect others, and use only materials they have permission to publish.</p>
     <h2 className="text-xl font-bold">Refunds and support</h2><p>The one-time $29.99 church listing fee is final and non-refundable, except where required by applicable law or the covered exceptions in Section 6 of the Cornerstone Directory refund policy. There is no voluntary refund window. A full refund deactivates the listing. Complimentary listings have no monetary refund value. Contact <a href="mailto:contact@cornerstonedirectory.com" className="text-primary underline">contact@cornerstonedirectory.com</a> for assistance.</p>
   </main>;
