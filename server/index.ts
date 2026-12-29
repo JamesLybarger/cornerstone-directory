@@ -7,8 +7,15 @@ import { registerMarketplaceRoutes } from "./marketplace-routes";
 import { serveStatic } from "./static";
 import { createServer } from "node:http";
 import { sessionMiddleware } from "./auth";
+import { previewGuard } from "./preview-guard";
 
+// Preview branch is intentionally not deployable to production.
+if (process.env.RAILWAY_PROJECT_ID !== "e4d52e72-0740-4e82-8f97-9ca3324462fa" ||
+    !process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_")) {
+  throw new Error("Preview must run in the isolated Railway test project with a Stripe test key.");
+}
 const app = express();
+app.use(previewGuard(process.env.PREVIEW_ACCESS_PASSWORD || ""));
 const httpServer = createServer(app);
 
 // Send page visits on www to the main address so sign-ins aren't split across two hosts.
