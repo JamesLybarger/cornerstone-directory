@@ -70,7 +70,7 @@ export default function Admin() {
         <h1 className="text-2xl font-black text-foreground">Admin Panel</h1>
       </div>
 
-      <Button variant="outline" onClick={() => setLocation("/admin/churches")} className="mb-4">Manage Church Applications</Button>
+      <Button variant="outline" onClick={() => setLocation("/admin/churches")} className="mb-4">Manage Church Listings</Button>
       {/* Wipe Test Users */}
       <Card className="mb-8 border-destructive/30">
         <CardHeader>

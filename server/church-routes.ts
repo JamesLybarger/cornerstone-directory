@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { z } from "zod";
 import { pool, storage } from "./storage";
 import { currentUser, hashPassword, requireAuth, requireAdmin } from "./auth";
-import { CHURCH_PRICE_CENTS, CHURCH_CAMPAIGN, CHURCH_TERMS_VERSION, isVerifiedChurchPayment } from "@shared/church-policy";
+import { CHURCH_PRICE_CENTS, CHURCH_CAMPAIGN, CHURCH_TERMS_VERSION, churchInitialStatus, isVerifiedChurchPayment } from "@shared/church-policy";
 
 const text = (max: number) => z.string().trim().max(max);
 const required = (max: number) => text(max).min(1);
@@ -16,8 +16,10 @@ const editable = z.object({
 const application = editable.extend({
   church_name: required(160), address: required(200), city: required(100),
   zip: z.string().trim().regex(/^\d{5}(?:-\d{4})?$/, "Enter a valid ZIP code"),
-  participation: required(500), terms: z.literal(true), authorized: z.literal(true),
-});
+  listing_choice: z.enum(["paid","organizing"]),
+  participation: text(500).default(""), participating: z.literal(true),
+  terms: z.literal(true), authorized: z.literal(true),
+}).refine(d => d.listing_choice !== "organizing" || d.participation.length > 0, {message:"Please describe your organizing role.",path:["participation"]});
 const account = z.object({
   firstName: required(100), lastName: required(100),
   email: z.string().trim().toLowerCase().email().max(254),
@@ -76,8 +78,8 @@ export function registerChurchRoutes(app: Express, stripe: Stripe, appUrl: strin
       if (!user.isActive) return fail(res,403,"This account is not active.");
       const d = parsed.data;
       const result = await pool.query(
-        "INSERT INTO church_listings (owner_id,church_name,pastor_name,address,city,state,zip,website,public_email,phone,service_times,description,logo_url,participation,terms_version) VALUES ($1,$2,$3,$4,$5,'AZ',$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id,status",
-        [user.id,d.church_name,d.pastor_name,d.address,d.city,d.zip,d.website,d.public_email,d.phone,d.service_times,d.description,d.logo_url,d.participation,CHURCH_TERMS_VERSION]
+        "INSERT INTO church_listings (owner_id,church_name,pastor_name,address,city,state,zip,website,public_email,phone,service_times,description,logo_url,participation,terms_version,status) VALUES ($1,$2,$3,$4,$5,'AZ',$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id,status",
+        [user.id,d.church_name,d.pastor_name,d.address,d.city,d.zip,d.website,d.public_email,d.phone,d.service_times,d.description,d.logo_url,d.listing_choice==="organizing" ? "Complimentary organizing church request: "+d.participation : "Self-certified participating Awake AZ church.",CHURCH_TERMS_VERSION,churchInitialStatus(d.listing_choice)]
       );
       res.status(201).json(result.rows[0]);
     } catch (e) { err(res,e); }
@@ -104,15 +106,21 @@ export function registerChurchRoutes(app: Express, stripe: Stripe, appUrl: strin
   app.post("/api/admin/churches/:id/review", originCheck, requireAdmin, async (req,res) => {
     try {
       const listingId=id(req.params.id);
-      const action=z.enum(["approve_paid","grant_complimentary","decline"]).safeParse(req.body?.action);
+      const action=z.enum(["approve_paid","grant_complimentary","decline","remove_listing"]).safeParse(req.body?.action);
       if(!listingId || !action.success) return fail(res,400,"Invalid review action.");
       const status=action.data==="approve_paid"?"approved":action.data==="grant_complimentary"?"active_complimentary":"declined";
-      const result=await pool.query("UPDATE church_listings SET status=$1, reviewed_by=$2, updated_at=NOW()::TEXT WHERE id=$3 AND status='pending' AND checkout_session_id IS NULL RETURNING id,status", [status,res.locals.user.id,listingId]);
-      if(!result.rowCount) return fail(res,409,"Application was already reviewed.");
+      // Removal hides a listing while retaining its payment and audit record.
+      // Complimentary grants remain restricted to manually reviewed requests.
+      const result = action.data==="remove_listing"
+        ? await pool.query("UPDATE church_listings SET status='declined', reviewed_by=$1, updated_at=NOW()::TEXT WHERE id=$2 AND status IN ('active_paid','active_complimentary') RETURNING id,status", [res.locals.user.id,listingId])
+        : await pool.query("UPDATE church_listings SET status=$1, reviewed_by=$2, updated_at=NOW()::TEXT WHERE id=$3 AND status='pending' AND checkout_session_id IS NULL RETURNING id,status", [status,res.locals.user.id,listingId]);
+      if(!result.rowCount) return fail(res,409,"This listing is no longer eligible for that action.");
       res.json(result.rows[0]);
     } catch(e) { err(res,e); }
   });
   app.post("/api/churches/:id/checkout", originCheck, requireAuth, async (req,res) => {
+    // Do not collect payment if confirmation cannot be authenticated.
+    if (!process.env.STRIPE_WEBHOOK_SECRET) return fail(res,503,"Payment confirmation is not configured yet. Please try again later.");
     const listingId=id(req.params.id);
     if(!listingId) return fail(res,400,"Invalid listing.");
     const client=await pool.connect().catch(()=>null);
@@ -121,7 +129,7 @@ export function registerChurchRoutes(app: Express, stripe: Stripe, appUrl: strin
       await client.query("BEGIN");
       const listing=(await client.query("SELECT * FROM church_listings WHERE id=$1 AND owner_id=$2 FOR UPDATE",[listingId,res.locals.user.id])).rows[0];
       if(!listing || listing.status!=="approved" || !res.locals.user.isActive) {
-        await client.query("ROLLBACK"); return fail(res,409,"Only approved unpaid church listings can be purchased.");
+        await client.query("ROLLBACK"); return fail(res,409,"Only unpaid participating church listings ready for checkout can be purchased.");
       }
       let attempt=listing.checkout_attempt;
       if(listing.checkout_session_id) {
@@ -167,7 +175,7 @@ export async function applyChurchStripeEvent(event: Stripe.Event): Promise<boole
     );
     if(!result.rowCount) {
       const existing=(await pool.query("SELECT status,payment_intent_id FROM church_listings WHERE id=$1 AND owner_id=$2 AND checkout_session_id=$3",[listingId,ownerId,session.id])).rows[0];
-      if(!existing || existing.payment_intent_id!==intent || !["active_paid","refunded"].includes(existing.status)) throw new Error("Church checkout does not match an approved listing");
+      if(!existing || existing.payment_intent_id!==intent || !["active_paid","refunded","declined"].includes(existing.status)) throw new Error("Church checkout does not match an approved listing");
     }
     return true;
   }
@@ -175,7 +183,7 @@ export async function applyChurchStripeEvent(event: Stripe.Event): Promise<boole
     const charge=event.data.object;
     const intent=typeof charge.payment_intent==="string"?charge.payment_intent:charge.payment_intent?.id;
     if(intent && charge.refunded) {
-      const result=await pool.query("UPDATE church_listings SET status='refunded',updated_at=NOW()::TEXT WHERE payment_intent_id=$1 AND status='active_paid' RETURNING id",[intent]);
+      const result=await pool.query("UPDATE church_listings SET status='refunded',updated_at=NOW()::TEXT WHERE payment_intent_id=$1 AND status IN ('active_paid','declined') RETURNING id",[intent]);
       return !!result.rowCount;
     }
   }
