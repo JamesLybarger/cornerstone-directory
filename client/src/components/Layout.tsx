@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   Menu, X, BookOpen, ShoppingBag, Users, Store,
-  Library, LayoutDashboard, LogIn, LogOut, UserPlus, ChevronDown, UserCog, ShieldAlert
+  Library, LayoutDashboard, LogIn, LogOut, UserPlus, ChevronDown, UserCog, ShieldAlert, Church
 } from "lucide-react";
 import logoMark from "@/assets/cornerstone-mark.webp";
 import logoFull from "@/assets/cornerstone-logo.webp";
@@ -17,6 +17,7 @@ const navLinks = [
   { href: "/store", label: "Store", icon: ShoppingBag },
   { href: "/marketplace", label: "Marketplace", icon: Store },
   { href: "/directory", label: "Directory", icon: Users },
+  { href: "/churches", label: "Churches", icon: Church },
   { href: "/resources", label: "Resources", icon: Library },
 ];
 
@@ -30,10 +31,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* TOP BAR */}
-      <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
+      {!location.startsWith("/church") && location !== "/arizona-church-initiative" && location !== "/admin/churches" && <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
         🪨 First 500 Founding Members: Lifetime Access at $59.99 —{' '}
         <span className="underline font-bold">Limited spots remaining!</span>
-      </div>
+      </div>}
 
       {/* NAVBAR */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
@@ -80,6 +81,9 @@ export default function Layout({ children }: { children: ReactNode }) {
                     <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer">
                       <LayoutDashboard className="w-4 h-4" /> My Dashboard
                     </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/church-dashboard" className="flex items-center gap-2 cursor-pointer"><Church className="w-4 h-4" /> My Churches</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
@@ -156,6 +160,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       <LayoutDashboard className="w-4 h-4 text-primary" /> Dashboard
                     </span>
                   </Link>
+                  <Link href="/church-dashboard" onClick={() => setMobileOpen(false)}><span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted cursor-pointer"><Church className="w-4 h-4 text-primary" /> My Churches</span></Link>
                   <Link href="/profile" onClick={() => setMobileOpen(false)}>
                     <span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted cursor-pointer">
                       <UserCog className="w-4 h-4 text-primary" /> Edit Profile

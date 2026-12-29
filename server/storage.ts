@@ -2,6 +2,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { eq, desc, and } from "drizzle-orm";
 import crypto from "node:crypto";
+import { isBusinessMember } from "@shared/church-policy";
 import {
   users, businesses, products, orders, posts, bookings, resources, referrals,
   listings, purchases, sellerProfiles,
@@ -18,7 +19,7 @@ import {
   type SellerProfile, type InsertSellerProfile,
 } from "@shared/schema";
 
-const pool = new Pool({
+export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
 });
@@ -50,6 +51,34 @@ async function initDb() {
       joined_at TEXT NOT NULL DEFAULT NOW()::TEXT,
       is_active BOOLEAN NOT NULL DEFAULT TRUE
     );
+
+    CREATE TABLE IF NOT EXISTS church_listings (
+      id SERIAL PRIMARY KEY,
+      owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+      church_name TEXT NOT NULL,
+      pastor_name TEXT NOT NULL,
+      address TEXT NOT NULL,
+      city TEXT NOT NULL,
+      state TEXT NOT NULL DEFAULT 'AZ',
+      zip TEXT NOT NULL,
+      website TEXT NOT NULL DEFAULT '',
+      public_email TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      service_times TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      logo_url TEXT NOT NULL DEFAULT '',
+      participation TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','active_paid','active_complimentary','declined','refunded')),
+      amount_cents INTEGER NOT NULL DEFAULT 0,
+      checkout_session_id TEXT UNIQUE,
+      checkout_attempt INTEGER NOT NULL DEFAULT 0,
+      payment_intent_id TEXT UNIQUE,
+      reviewed_by INTEGER,
+      terms_version TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT NOW()::TEXT,
+      updated_at TEXT NOT NULL DEFAULT NOW()::TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS church_unique_location ON church_listings (lower(btrim(church_name)), lower(btrim(address)), lower(btrim(city)), state);
 
     CREATE TABLE IF NOT EXISTS referrals (
       id SERIAL PRIMARY KEY,
@@ -321,11 +350,12 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUser(user: InsertUser, generateReferral?: boolean): Promise<User>;
   updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   getMemberCount(): Promise<number>;
   getPaidMemberCount(): Promise<number>;
+  ensureBusinessReferralCode(userId: number): Promise<void>;
   addReferralCredit(userId: number, amount: number): Promise<void>;
   createReferral(referral: InsertReferral): Promise<Referral>;
   getReferralsByReferrer(referrerId: number): Promise<Referral[]>;
@@ -382,8 +412,9 @@ export const storage: IStorage = {
   async getUserByReferralCode(code) {
     return (await db.select().from(users).where(eq(users.referralCode, code)))[0];
   },
-  async createUser(user) {
+  async createUser(user, generateReferral = true) {
     const [created] = await db.insert(users).values(user).returning();
+    if (!generateReferral) return created;
     const code = genReferralCode(created.firstName, created.id);
     await db.update(users).set({ referralCode: code }).where(eq(users.id, created.id));
     return { ...created, referralCode: code };
@@ -400,7 +431,13 @@ export const storage: IStorage = {
   },
   async getPaidMemberCount() {
     const all = await db.select().from(users);
-    return all.filter(u => u.membershipTier !== "free").length;
+    return all.filter(u => isBusinessMember(u.membershipTier)).length;
+  },
+  async ensureBusinessReferralCode(userId) {
+    const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
+    if (user && !user.referralCode && isBusinessMember(user.membershipTier)) {
+      await db.update(users).set({referralCode: genReferralCode(user.firstName, user.id)}).where(eq(users.id, userId));
+    }
   },
   async addReferralCredit(userId, amount) {
     const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
@@ -542,8 +579,8 @@ export const storage: IStorage = {
     return updated;
   },
   async deleteUsersExcept(keepIds) {
-    const { notInArray } = await import("drizzle-orm");
-    const result = await db.delete(users).where(notInArray(users.id, keepIds));
+    const { notInArray, sql } = await import("drizzle-orm");
+    const result = await db.delete(users).where(and(notInArray(users.id, keepIds), sql`NOT EXISTS (SELECT 1 FROM church_listings WHERE owner_id = ${users.id})`));
     return result.rowCount ?? 0;
   },
 };

@@ -47,6 +47,7 @@ import SellerDashboard from "./pages/SellerDashboard";
 import NotFound from "./pages/not-found";
 import AdminRecovery from "./pages/AdminRecovery";
 import Admin from "./pages/Admin";
+import { ChurchLanding, ChurchDirectory, ChurchRegister, ChurchDashboard, ChurchAdmin, ChurchTerms } from "./pages/Churches";
 
 export default function App() {
   return (
@@ -72,6 +73,12 @@ export default function App() {
               <Route path="/seller/dashboard" component={SellerDashboard} />
               <Route path="/login" component={Login} />
               <Route path="/register" component={Register} />
+              <Route path="/arizona-church-initiative" component={ChurchLanding} />
+              <Route path="/churches" component={ChurchDirectory} />
+              <Route path="/church-register" component={ChurchRegister} />
+              <Route path="/church-dashboard" component={ChurchDashboard} />
+              <Route path="/church-terms" component={ChurchTerms} />
+              <Route path="/admin/churches" component={ChurchAdmin} />
               <Route path="/admin-recovery" component={AdminRecovery} />
               <Route path="/admin" component={Admin} />
               <Route component={NotFound} />

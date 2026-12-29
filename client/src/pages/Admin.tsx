@@ -70,6 +70,7 @@ export default function Admin() {
         <h1 className="text-2xl font-black text-foreground">Admin Panel</h1>
       </div>
 
+      <Button variant="outline" onClick={() => setLocation("/admin/churches")} className="mb-4">Manage Church Applications</Button>
       {/* Wipe Test Users */}
       <Card className="mb-8 border-destructive/30">
         <CardHeader>
@@ -79,7 +80,7 @@ export default function Admin() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Deletes all accounts except admin (ID 1) and LyMade Crafts (ID 2). Use this to clean up test signups before or after launch.
+            Deletes accounts except admin (ID 1), LyMade Crafts (ID 2), and accounts with church listings. Use this to clean up test signups before or after launch.
           </p>
           {wiped ? (
             <p className="text-green-500 font-semibold">✅ Test users deleted.</p>

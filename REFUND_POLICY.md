@@ -143,3 +143,8 @@ We're here to help and we'll treat you the way we'd want to be treated.
 ---
 
 *Cornerstone Directory LLC — Connecting the faith-based business community.*
+
+
+### Arizona Church Initiative
+
+The approved $29.99 one-time lifetime church listing fee is final and non-refundable, except where required by applicable law or the covered exceptions in Section 6 of this policy. There is no voluntary refund window for church listings. A full refund deactivates that church listing. Complimentary listings have no cash value. This addendum does not change the existing business membership refund provisions. Contact contact@cornerstonedirectory.com.

@@ -2,6 +2,8 @@ import type { Express } from "express";
 import Stripe from "stripe";
 import { storage } from "./storage";
 import { currentUser } from "./auth";
+import { registerChurchRoutes, applyChurchStripeEvent } from "./church-routes";
+import { isBusinessMember } from "@shared/church-policy";
 
 const REFERRAL_CREDIT = 4.99;
 const FOUNDING_PRICE = 59.99;
@@ -22,6 +24,8 @@ export function registerStripeRoutes(app: Express) {
 
   const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || "";
   const APP_URL = (process.env.APP_URL || "https://cornerstonedirectory.com").replace(/\/$/, "");
+
+  registerChurchRoutes(app, stripe, APP_URL);
 
   // ── CREATE CHECKOUT SESSION ───────────────────────────────────────────────
   app.post("/api/stripe/create-checkout", async (req, res) => {
@@ -114,18 +118,25 @@ export function registerStripeRoutes(app: Express) {
         return res.status(400).json({ error: e.message });
       }
 
+      try {
+        if (await applyChurchStripeEvent(event)) return res.json({ received: true });
+      } catch (e) {
+        console.error("[Church] Stripe event could not be applied");
+        return res.status(500).json({ error: "Church payment processing failed; retry required." });
+      }
       if (event.type === "checkout.session.completed") {
         const session = event.data.object as Stripe.Checkout.Session;
         const { userId, tier, referralCode } = session.metadata || {};
-        if (userId && tier) {
+        if (userId && (tier === "founding" || tier === "annual")) {
           const uid = parseInt(userId);
           await storage.updateUser(uid, {
             membershipTier: tier as "founding" | "annual",
             membershipPrice: tier === "founding" ? FOUNDING_PRICE : ANNUAL_PRICE,
           });
+          await storage.ensureBusinessReferralCode(uid);
           if (referralCode) {
             const referrer = await storage.getUserByReferralCode(referralCode);
-            if (referrer) {
+            if (referrer && isBusinessMember(referrer.membershipTier) && referrer.id !== uid) {
               await storage.addReferralCredit(referrer.id, REFERRAL_CREDIT);
               await storage.createReferral({
                 referrerId: referrer.id,

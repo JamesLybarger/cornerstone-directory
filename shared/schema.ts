@@ -1,6 +1,7 @@
-import { pgTable, text, integer, real, boolean, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, real, boolean, serial, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // USERS
 export const users = pgTable("users", {
@@ -28,6 +29,34 @@ export const users = pgTable("users", {
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, joinedAt: true, isActive: true });
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+// Church listing entitlements are independent of business membership tiers.
+export const churchListings = pgTable("church_listings", {
+  id: serial("id").primaryKey(),
+  ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+  churchName: text("church_name").notNull(),
+  pastorName: text("pastor_name").notNull(),
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull().default("AZ"),
+  zip: text("zip").notNull(),
+  website: text("website").notNull().default(""),
+  publicEmail: text("public_email").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  serviceTimes: text("service_times").notNull().default(""),
+  description: text("description").notNull().default(""),
+  logoUrl: text("logo_url").notNull().default(""),
+  participation: text("participation").notNull(),
+  status: text("status").notNull().default("pending"),
+  amountCents: integer("amount_cents").notNull().default(0),
+  checkoutSessionId: text("checkout_session_id").unique(),
+  checkoutAttempt: integer("checkout_attempt").notNull().default(0),
+  paymentIntentId: text("payment_intent_id").unique(),
+  reviewedBy: integer("reviewed_by"),
+  termsVersion: text("terms_version").notNull(),
+  createdAt: text("created_at").notNull().default(sql`NOW()::TEXT`),
+  updatedAt: text("updated_at").notNull().default(sql`NOW()::TEXT`),
+}, (t) => [uniqueIndex("church_unique_location").on(sql`lower(btrim(${t.churchName}))`, sql`lower(btrim(${t.address}))`, sql`lower(btrim(${t.city}))`, t.state)]);
 
 // REFERRALS
 export const referrals = pgTable("referrals", {
