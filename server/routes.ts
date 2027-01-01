@@ -286,15 +286,40 @@ export async function registerRoutes(httpServer: Server, app: Express) {
     }
   });
 
-  app.delete("/api/businesses/:id", requireAuth, async (req, res) => {
+  // Admin-only directory archive. This must never call Marketplace's deleteListing.
+  app.get("/api/admin/businesses", requireAuth, async (_req, res) => {
+    if (res.locals.user?.role !== "admin") return res.status(403).json({ error: "Admin access required." });
     try {
-      const id = parseInt(String(req.params.id));
-      const user = res.locals.user;
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ error: "Admin access required." });
-      }
-      await storage.deleteListing(id);
-      res.json({ success: true });
+      res.json(await storage.getAllBusinessesForAdmin());
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.patch("/api/admin/businesses/:id/archive", requireAuth, async (req, res) => {
+    if (res.locals.user?.role !== "admin") return res.status(403).json({ error: "Admin access required." });
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0 || typeof req.body?.archived !== "boolean") {
+      return res.status(400).json({ error: "Valid directory listing ID and archive status required." });
+    }
+    try {
+      const updated = await storage.setBusinessArchived(id, req.body.archived);
+      if (!updated) return res.status(404).json({ error: "Directory listing not found." });
+      res.json(updated);
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // Older clients' delete buttons safely archive directory records too.
+  app.delete("/api/businesses/:id", requireAuth, async (req, res) => {
+    if (res.locals.user?.role !== "admin") return res.status(403).json({ error: "Admin access required." });
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: "Valid directory listing ID required." });
+    try {
+      const updated = await storage.setBusinessArchived(id, true);
+      if (!updated) return res.status(404).json({ error: "Directory listing not found." });
+      res.json({ success: true, archived: true });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }

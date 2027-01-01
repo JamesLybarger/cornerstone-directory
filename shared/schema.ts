@@ -87,10 +87,11 @@ export const businesses = pgTable("businesses", {
   isNationwide: boolean("is_nationwide").default(false),
   logoUrl: text("logo_url"),
   featured: boolean("featured").default(false),
+  isArchived: boolean("is_archived").notNull().default(false),
   createdAt: text("created_at").notNull().default(new Date().toISOString()),
 });
 
-export const insertBusinessSchema = createInsertSchema(businesses).omit({ id: true, createdAt: true });
+export const insertBusinessSchema = createInsertSchema(businesses).omit({ id: true, createdAt: true, isArchived: true });
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
 export type Business = typeof businesses.$inferSelect;
 

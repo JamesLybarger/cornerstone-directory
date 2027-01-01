@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Users, ShieldAlert, RefreshCw, Building2, Pencil } from "lucide-react";
+import { Trash2, Users, ShieldAlert, RefreshCw, Building2, Pencil, Archive, ArchiveRestore } from "lucide-react";
 
 export default function Admin() {
   const { user, isInitializing } = useAuth();
@@ -31,10 +31,11 @@ function AdminPanel() {
     queryFn: () => apiRequest("GET", "/api/members").then(r => r.json()),
   });
 
-  const { data: listings = [] } = useQuery({
-    queryKey: ["/api/businesses"],
-    queryFn: () => apiRequest("GET", "/api/businesses").then(r => r.json()),
+  const { data: listings = [], isLoading: listingsLoading, isError: listingsError } = useQuery({
+    queryKey: ["/api/admin/businesses"],
+    queryFn: () => apiRequest("GET", "/api/admin/businesses").then(r => r.json()),
   });
+  const activeCount = (listings as any[]).filter(b => !b.isArchived).length;
 
   // Build a map of userId -> member name for owner display
   const memberMap = (members as any[]).reduce((acc: any, m: any) => {
@@ -42,11 +43,14 @@ function AdminPanel() {
     return acc;
   }, {});
 
-  const deleteListingMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/businesses/${id}`, undefined),
-    onSuccess: () => {
-      toast({ title: "Listing deleted", duration: 3000 });
-      queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
+  const archiveListingMutation = useMutation({
+    mutationFn: ({id, archived}: {id:number; archived:boolean}) =>
+      apiRequest("PATCH", `/api/admin/businesses/${id}/archive`, { archived }),
+    onSuccess: (_data, {archived}) => {
+      toast({ title: archived ? "Listing archived" : "Listing restored", duration: 3000 });
+      for (const key of ["/api/admin/businesses", "/api/businesses", "/api/businesses/featured", "/api/stats"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
@@ -117,15 +121,18 @@ function AdminPanel() {
       <Card className="mb-8">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="w-5 h-5" /> Directory Listings ({listings.length})
+            <Building2 className="w-5 h-5" /> Directory Listings ({activeCount} published)
           </CardTitle>
         </CardHeader>
         <CardContent>
+          <p className="text-sm text-muted-foreground mb-3">Archive hides a listing from the public directory without deleting the record or member account. Use Restore to publish it again.</p>
+          {listingsLoading && <p className="text-sm" role="status">Loading directory listings…</p>}
+          {listingsError && <p className="text-sm text-destructive" role="alert">Unable to load directory listings.</p>}
           <div className="space-y-2">
             {listings.map((b: any) => (
               <div key={b.id} className="flex items-center justify-between p-3 rounded-lg bg-card border border-border">
                 <div>
-                  <p className="font-semibold text-sm text-foreground">{b.businessName}</p>
+                  <p className="font-semibold text-sm text-foreground">{b.businessName} {b.isArchived && <Badge variant="secondary">Archived</Badge>}</p>
                   <p className="text-xs text-muted-foreground">{b.city}, {b.state} — {b.category}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">Owner: {memberMap[b.userId] || `User #${b.userId}`}</p>
                 </div>
@@ -140,12 +147,18 @@ function AdminPanel() {
                   </Button>
                   <Button
                     size="sm"
-                    variant="destructive"
-                    onClick={() => deleteListingMutation.mutate(b.id)}
-                    disabled={deleteListingMutation.isPending}
-                    data-testid={`btn-delete-listing-${b.id}`}
+                    variant={b.isArchived ? "default" : "outline"}
+                    onClick={() => {
+                      if (window.confirm(b.isArchived ? `Restore "${b.businessName}" to the public directory?` : `Archive "${b.businessName}"? It will be hidden from the public directory.`)) {
+                        archiveListingMutation.mutate({id:b.id, archived:!b.isArchived});
+                      }
+                    }}
+                    disabled={archiveListingMutation.isPending}
+                    data-testid={`btn-archive-listing-${b.id}`}
+                    aria-label={`${b.isArchived ? "Restore" : "Archive"} ${b.businessName}`}
                   >
-                    <Trash2 className="w-3 h-3" />
+                    {b.isArchived ? <ArchiveRestore className="w-3 h-3 mr-1" /> : <Archive className="w-3 h-3 mr-1" />}
+                    {b.isArchived ? "Restore" : "Archive"}
                   </Button>
                 </div>
               </div>

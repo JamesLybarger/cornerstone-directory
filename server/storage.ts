@@ -106,6 +106,43 @@ async function initDb() {
       created_at TEXT NOT NULL DEFAULT NOW()::TEXT
     );
 
+    ALTER TABLE businesses ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE;
+
+    -- One-time, reversible directory maintenance. Archive only the two
+    -- confirmed duplicate administrator records, and only if the retained
+    -- member listing still matches. The marker prevents re-archiving on restart.
+    CREATE TABLE IF NOT EXISTS directory_maintenance_migrations (
+      migration_key TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    DO $archive_purpose_duplicates$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM directory_maintenance_migrations
+                     WHERE migration_key = 'purpose-duplicates-2027-01-01') THEN
+        IF EXISTS (SELECT 1 FROM businesses WHERE id=6 AND user_id=8
+                   AND business_name='Purpose Driven Consulting'
+                   AND category='Consulting & Coaching' AND NOT is_archived)
+           AND (SELECT count(*) FROM businesses
+                WHERE user_id=1 AND (
+                  (id=1 AND business_name='Purpose_Driven Consultants'
+                   AND category='Consulting & Coaching')
+                  OR (id=2 AND btrim(business_name)='Purpose-driven consulting'
+                   AND category='Professional Services')
+                )) = 2 THEN
+          UPDATE businesses SET is_archived=TRUE
+          WHERE user_id=1 AND (
+            (id=1 AND business_name='Purpose_Driven Consultants'
+             AND category='Consulting & Coaching')
+            OR (id=2 AND btrim(business_name)='Purpose-driven consulting'
+             AND category='Professional Services')
+          );
+        END IF;
+        INSERT INTO directory_maintenance_migrations (migration_key)
+          VALUES ('purpose-duplicates-2027-01-01') ON CONFLICT DO NOTHING;
+      END IF;
+    END;
+    $archive_purpose_duplicates$;
+
     CREATE TABLE IF NOT EXISTS products (
       id SERIAL PRIMARY KEY,
       title TEXT NOT NULL,
@@ -338,7 +375,8 @@ async function initDb() {
 }
 
 // Initialize DB on startup
-initDb().catch(err => console.error("[DB] Init error:", err));
+const databaseReady = initDb();
+databaseReady.catch(err => console.error("[DB] Init error:", err));
 
 // Generate a short unique referral code
 function genReferralCode(firstName: string, id: number): string {
@@ -360,6 +398,8 @@ export interface IStorage {
   createReferral(referral: InsertReferral): Promise<Referral>;
   getReferralsByReferrer(referrerId: number): Promise<Referral[]>;
   getAllBusinesses(): Promise<Business[]>;
+  getAllBusinessesForAdmin(): Promise<Business[]>;
+  setBusinessArchived(id: number, archived: boolean): Promise<Business | undefined>;
   getBusinessesByState(state: string): Promise<Business[]>;
   getFeaturedBusinesses(): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
@@ -453,22 +493,37 @@ export const storage: IStorage = {
     return db.select().from(referrals).where(eq(referrals.referrerId, referrerId));
   },
   async getAllBusinesses() {
-    return db.select().from(businesses).orderBy(desc(businesses.featured));
+    await databaseReady;
+    return db.select().from(businesses).where(eq(businesses.isArchived, false)).orderBy(desc(businesses.featured));
+  },
+  async getAllBusinessesForAdmin() {
+    await databaseReady;
+    return db.select().from(businesses).orderBy(businesses.isArchived, desc(businesses.featured), businesses.id);
+  },
+  async setBusinessArchived(id, archived) {
+    await databaseReady;
+    const [updated] = await db.update(businesses).set({ isArchived: archived }).where(eq(businesses.id, id)).returning();
+    return updated;
   },
   async getBusinessesByState(state) {
-    return db.select().from(businesses).where(eq(businesses.state, state));
+    await databaseReady;
+    return db.select().from(businesses).where(and(eq(businesses.state, state), eq(businesses.isArchived, false)));
   },
   async getFeaturedBusinesses() {
-    return db.select().from(businesses).where(eq(businesses.featured, true));
+    await databaseReady;
+    return db.select().from(businesses).where(and(eq(businesses.featured, true), eq(businesses.isArchived, false)));
   },
   async createBusiness(business) {
+    await databaseReady;
     const [created] = await db.insert(businesses).values(business).returning();
     return created;
   },
   async getBusinessByUserId(userId) {
-    return (await db.select().from(businesses).where(eq(businesses.userId, userId)))[0];
+    await databaseReady;
+    return (await db.select().from(businesses).where(and(eq(businesses.userId, userId), eq(businesses.isArchived, false))))[0];
   },
   async updateBusiness(id, updates) {
+    await databaseReady;
     const [updated] = await db.update(businesses).set(updates).where(eq(businesses.id, id)).returning();
     return updated;
   },
