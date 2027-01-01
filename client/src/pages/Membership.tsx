@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useReferralLinkParams, referralPath } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
@@ -10,6 +11,7 @@ import { Gift, Loader2 } from "lucide-react";
 
 export default function Membership() {
   const { user } = useAuth();
+  const { referralCode } = useReferralLinkParams();
   const churchIntent = new URLSearchParams(window.location.hash.split("?")[1] || "").get("church") === "1";
   const { toast } = useToast();
   const { data: founding } = useQuery({ queryKey: ["/api/founding-spots"], queryFn: () => apiRequest("GET", "/api/founding-spots").then(r => r.json()) });
@@ -47,9 +49,9 @@ export default function Membership() {
         window.location.hash = "/list-business";
         return;
       }
-      upgradeMutation.mutate("");
+      upgradeMutation.mutate(referralCode);
     } else {
-      window.location.hash = "/register";
+      window.location.hash = referralPath("/register", referralCode);
     }
   };
 
@@ -73,6 +75,8 @@ export default function Membership() {
               Free access lets anyone browse the directory and read our content.
             </p>
           </div>
+
+          {user?.membershipTier === "free" && referralCode && <div className="mb-5 p-3 rounded-lg border border-primary/40 text-sm text-center">Referral code from your link: <strong>{referralCode}</strong></div>}
 
           <div id="church-listing" className="mb-8 p-5 rounded-xl border border-border bg-background">
             <h3 className="font-bold mb-1">Pastors and ministry leaders</h3>

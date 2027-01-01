@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useLocation, useSearch } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useReferralLinkParams, referralPath } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,25 +20,15 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<{ id: number; tier: string; referralCode: string } | null>(null);
-  const { register: reg, handleSubmit, setValue, watch } = useForm();
-  const { register: authRegister, isLoading, user } = useAuth();
+  const [joining, setJoining] = useState(false);
+  const { referralCode: prefillCode, isFreeSignup } = useReferralLinkParams();
+  const { register: reg, handleSubmit, setValue } = useForm<Record<string, any>>({ defaultValues: { referralCode: prefillCode } });
+  const { register: authRegister, isLoading, isInitializing, user } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  // Already logged in — send free members to plans, paid members to dashboard
-  if (user) {
-    if (user.membershipTier === "free") {
-      setTimeout(() => {
-        window.location.hash = "/membership";
-      }, 0);
-    } else {
-      setLocation("/dashboard");
-    }
-    return null;
-  }
-  const search = useSearch();
-  const params = new URLSearchParams(search);
-  const prefillCode = params.get("ref") || "";
+  // Update the form if a different referral link opens on the same route.
+  useEffect(() => { setValue("referralCode", prefillCode); }, [prefillCode, setValue]);
 
   const { data: founding } = useQuery({
     queryKey: ["/api/founding-spots"],
@@ -86,11 +77,9 @@ export default function Register() {
     },
   });
 
-  // Check if user came from the "Browse Free" button
-  const isFreeSignup = new URLSearchParams(window.location.search).get("free") === "1" ||
-    (window.location.hash.includes("?") && new URLSearchParams(window.location.hash.split("?")[1]).get("free") === "1");
-
   const onSubmit = async (data: any) => {
+    if (user || isInitializing || joining) return;
+    setJoining(true);
     try {
       const result = await authRegister(data);
       setCreatedUser({ id: result.user?.id, tier: result.tier, referralCode: data.referralCode || "" });
@@ -104,6 +93,8 @@ export default function Register() {
       checkoutMutation.mutate({ referralCode: data.referralCode || "" });
     } catch (err: any) {
       toast({ title: "Registration failed", description: err.message, variant: "destructive" });
+    } finally {
+      setJoining(false);
     }
   };
 
@@ -154,6 +145,34 @@ export default function Register() {
         </div>
       </div>
     );
+  }
+
+  // Every hook above runs regardless of authentication state. Never navigate
+  // during rendering or interrupt a newly created account's checkout.
+  if (isInitializing || joining) {
+    return <div className="min-h-[60vh] flex items-center justify-center px-4 py-12" role="status">
+      <Loader2 className="w-5 h-5 animate-spin mr-2" /> {joining ? "Creating your account…" : "Checking your account…"}
+    </div>;
+  }
+
+  if (user) {
+    const isFree = user.membershipTier === "free";
+    const code = createdUser?.referralCode || prefillCode;
+    return <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
+      <Card className="max-w-md w-full">
+        <CardContent className="p-6 text-center space-y-4">
+          <h1 className="text-2xl font-black">You're already signed in</h1>
+          <p className="text-muted-foreground text-sm">
+            {isFree ? "Continue to membership options using your existing account." : "You already have a membership. Referral links are for prospective members."}
+          </p>
+          {isFree && code && <p className="text-sm">Referral code from this link: <strong>{code}</strong></p>}
+          <Button className="w-full" onClick={() => setLocation(isFree ? referralPath("/membership", code) : "/dashboard")}>
+            {isFree ? "Continue to Membership" : "Go to My Dashboard"}
+          </Button>
+          <p className="text-xs text-muted-foreground">To preview a referral link as a new visitor, open it in a private browser window while signed out.</p>
+        </CardContent>
+      </Card>
+    </div>;
   }
 
   return (
@@ -231,14 +250,14 @@ export default function Register() {
                 </div>
               </div>
               <div>
-                <Label>Referral Code <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                <Label htmlFor="referral-code">Referral Code <span className="text-muted-foreground font-normal">(optional)</span></Label>
                 <Input
                   {...reg("referralCode")}
-                  defaultValue={prefillCode}
+                  id="referral-code"
                   placeholder="e.g. JOHN42"
                   data-testid="input-referral-code"
                 />
-                <p className="text-xs text-muted-foreground mt-1">Have a friend's referral code? Enter it here.</p>
+                <p className="text-xs text-muted-foreground mt-1">{prefillCode ? "Referral code filled in from your invitation link." : "Have a friend’s referral code? Enter it here."}</p>
               </div>
 
               {/* Stripe notice */}
