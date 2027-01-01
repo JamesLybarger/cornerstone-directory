@@ -28,8 +28,7 @@ export default function Register() {
   if (user) {
     if (user.membershipTier === "free") {
       setTimeout(() => {
-        window.location.hash = "/";
-        setTimeout(() => document.getElementById("membership-plans")?.scrollIntoView({ behavior: "smooth" }), 300);
+        window.location.hash = "/membership";
       }, 0);
     } else {
       setLocation("/dashboard");

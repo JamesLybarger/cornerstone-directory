@@ -176,8 +176,7 @@ export default function Dashboard() {
               size="sm"
               className="brand-gradient text-primary-foreground font-bold shine-btn"
               onClick={() => {
-                window.location.hash = "/";
-                setTimeout(() => document.getElementById("membership-plans")?.scrollIntoView({ behavior: "smooth" }), 200);
+                window.location.hash = "/membership";
               }}
             >
               Become a Member
