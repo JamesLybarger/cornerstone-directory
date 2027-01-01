@@ -163,7 +163,7 @@ export default function Home() {
               { icon: Globe, title: "Local and National Reach", desc: "Connect with visitors using location, category and keyword searches." },
               { icon: Church, title: "Churches and Ministries", desc: "Pastors and ministry leaders can create a regular directory listing in the Ministry & Nonprofit category." },
               { icon: TrendingUp, title: "More Than a Listing", desc: "Membership provides access to resources, the member network and tools for growing your presence." },
-              { icon: Gift, title: "Referral Program", desc: "Eligible members can earn referral credits when they introduce new members." },
+              { icon: Gift, title: "Referral Program", desc: "Founding Members can earn cash rewards, and Annual Members can earn renewal credits, for qualifying paid referrals." },
               { icon: Award, title: "Founding Member Legacy", desc: "Discover the founding membership option while spots remain and help build the directory from the beginning." },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="p-6 rounded-xl border border-border bg-background">

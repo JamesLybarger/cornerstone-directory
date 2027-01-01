@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../contexts/AuthContext";
 import { Link, useLocation } from "wouter";
 import FounderInvitationsAdmin, { founderAdminRequest } from "./FounderInvitationsAdmin";
+import ReferralRewardsAdmin from "./ReferralRewardsAdmin";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -85,6 +86,7 @@ function AdminPanel() {
 
       <Button variant="outline" onClick={() => setLocation("/admin/churches")} className="mb-4">Manage Church Listings</Button>
       <FounderInvitationsAdmin />
+      <ReferralRewardsAdmin />
       {/* Wipe Test Users */}
       <Card className="mb-8 border-destructive/30">
         <CardHeader>
@@ -94,7 +96,7 @@ function AdminPanel() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Deletes accounts except admin (ID 1), LyMade Crafts (ID 2), accounts with church listings, and redeemed complimentary Founder accounts. WARNING: This can delete other real member accounts. Use only to clean up test signups.
+            Deletes accounts except admin (ID 1), LyMade Crafts (ID 2), accounts with church listings, redeemed complimentary Founder accounts, and accounts with referral payment or reward records. WARNING: This can delete other real member accounts. Use only to clean up test signups.
           </p>
           {wiped ? (
             <p className="text-green-500 font-semibold">✅ Test users deleted.</p>

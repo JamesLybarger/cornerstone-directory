@@ -63,7 +63,7 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse && !path.startsWith("/api/churches") && !path.startsWith("/api/admin/churches") && !path.startsWith("/api/admin/founder-invite") && !path.startsWith("/api/founder-invite")) {
+      if (capturedJsonResponse && !path.startsWith("/api/churches") && !path.startsWith("/api/admin/churches") && !path.startsWith("/api/admin/founder-invite") && !path.startsWith("/api/founder-invite") && !path.startsWith("/api/referral-rewards") && !path.startsWith("/api/admin/referral-rewards")) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
 
@@ -75,7 +75,7 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  registerStripeRoutes(app);
+  await registerStripeRoutes(app);
 
   // Stripe redirect landing pages — send browser into hash router
   app.get("/payment-success", (_req, res) => {

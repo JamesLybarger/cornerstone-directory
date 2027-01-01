@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "../contexts/AuthContext";
+import ReferralRewardsPanel, { useReferralRewards, money } from "./ReferralRewardsPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,11 +39,7 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  const { data: referralData } = useQuery({
-    queryKey: ["/api/referrals/my", user?.id],
-    queryFn: () => apiRequest("GET", `/api/referrals/my/${user?.id}`).then(r => r.json()),
-    enabled: !!user && user.membershipTier !== "free",
-  });
+  const {data:referralData,isLoading:referralLoading,isError:referralError}=useReferralRewards(user);
 
   const { data: myBusiness } = useQuery({
     queryKey: ["/api/businesses/my", user?.id],
@@ -86,19 +83,7 @@ export default function Dashboard() {
 
   const isPaid = user.membershipTier !== "free";
 
-  // Build referral link using current origin
-  const referralLink = user.referralCode
-    ? `${window.location.origin}${window.location.pathname}#/register?ref=${user.referralCode}`
-    : null;
-
-  const copyReferralLink = () => {
-    if (!referralLink) return;
-    navigator.clipboard.writeText(referralLink);
-    toast({ title: "Referral link copied!", description: "Share it with other Christian entrepreneurs." });
-  };
-
-  const totalCredit = referralData?.totalCredit ?? user.referralCredit ?? 0;
-  const renewalAfterCredit = Math.max(0, 59.99 - totalCredit).toFixed(2);
+  const availableReferralCents=referralData?.amounts.available ?? 0;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
@@ -109,10 +94,9 @@ export default function Dashboard() {
             <PartyPopper className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <p className="font-black text-foreground text-base mb-0.5">Payment confirmed — welcome to Cornerstone Directory!</p>
+            <p className="font-black text-foreground text-base mb-0.5">{isPaid?"Payment confirmed — welcome to Cornerstone Directory!":"Payment is processing"}</p>
             <p className="text-sm text-muted-foreground">
-              Your <strong className="text-foreground">{user.membershipTier === "founding" ? "Founding Member (Lifetime)" : "Annual Member"}</strong> access is now active.
-              Share your referral link below to earn <strong className="text-foreground">$4.99 credit</strong> for every member you bring in.
+              {isPaid ? <>Your <strong className="text-foreground">{user.membershipTier === "founding" ? "Founding Member (Lifetime)" : "Annual Member"}</strong> access is active. Share your referral link to earn $4.99 in {user.membershipTier==="founding"?"cash rewards":"renewal credit"} per qualifying paid referral.</> : "Your membership activates after Stripe confirms payment."}
             </p>
           </div>
         </div>
@@ -138,7 +122,7 @@ export default function Dashboard() {
             {user.membershipTier === "founding"
               ? "Lifetime access — you never pay again."
               : user.membershipTier === "annual"
-              ? `Annual membership — $59.99/yr${totalCredit > 0 ? ` (${totalCredit.toFixed(2)} referral credit applied)` : ""}`
+              ? "Annual membership — $59.99/yr; approved credits are recorded in your referral dashboard."
               : "Free access — browse the directory and read content."}
           </p>
         </div>
@@ -171,7 +155,7 @@ export default function Dashboard() {
           </div>
           <div>
             <h3 className="font-bold text-sm mb-1">Upgrade to list your business</h3>
-            <p className="text-sm text-muted-foreground mb-3">Paid members can list their business, unlock premium resources, and earn referral credits.</p>
+            <p className="text-sm text-muted-foreground mb-3">Business members can list their business, unlock premium resources, and earn qualifying referral rewards.</p>
             <Button
               size="sm"
               className="brand-gradient text-primary-foreground font-bold shine-btn"
@@ -190,7 +174,7 @@ export default function Dashboard() {
         {[
           { label: "Purchases", value: orders.length, icon: ShoppingBag, href: "/store" },
           { label: "Referrals", value: referralData?.count ?? 0, icon: Gift, href: "#" },
-          { label: isPaid ? "Credit" : "Tier", value: isPaid ? `$${totalCredit.toFixed(2)}` : "Free", icon: DollarSign, href: "#" },
+          { label: isPaid ? (user.membershipTier==="founding"?"Available earnings":"Available credit") : "Tier", value: isPaid ? money(availableReferralCents) : "Free", icon: DollarSign, href: "#" },
           { label: "Resources", value: "Unlocked", icon: BookOpen, href: "/resources" },
         ].map(({ label, value, icon: Icon, href }) => (
           <Link key={label} href={href}>
@@ -212,7 +196,7 @@ export default function Dashboard() {
       {/* Tabs */}
       <Tabs defaultValue={isPaid ? "referrals" : "profile"}>
         <TabsList className="mb-6 flex-wrap">
-          {isPaid && <TabsTrigger value="referrals" data-testid="tab-referrals">Referrals & Credits</TabsTrigger>}
+          {isPaid && <TabsTrigger value="referrals" data-testid="tab-referrals">Referrals & {user.membershipTier==="founding"?"Earnings":"Credits"}</TabsTrigger>}
           <TabsTrigger value="orders" data-testid="tab-orders">Purchases</TabsTrigger>
           <TabsTrigger value="profile" data-testid="tab-profile">Profile</TabsTrigger>
         </TabsList>
@@ -220,92 +204,7 @@ export default function Dashboard() {
         {/* REFERRALS TAB */}
         {isPaid && (
           <TabsContent value="referrals">
-            <div className="grid md:grid-cols-2 gap-6 mb-6">
-              {/* Referral link card */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="font-black text-sm flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-primary" /> Your Referral Link
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground mb-3">
-                    Share this link. Every new annual member who signs up earns you <strong className="text-foreground">$4.99 credit</strong> toward your next renewal.
-                  </p>
-                  {referralLink && (
-                    <div className="flex gap-2">
-                      <div className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs text-muted-foreground font-mono truncate border border-border">
-                        {referralLink}
-                      </div>
-                      <Button size="sm" variant="outline" onClick={copyReferralLink} data-testid="btn-copy-referral">
-                        <Copy className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                  <p className="text-xs text-muted-foreground mt-2">Your code: <strong className="text-foreground">{user.referralCode}</strong></p>
-                </CardContent>
-              </Card>
-
-              {/* Credit summary */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="font-black text-sm flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-primary" /> Referral Credits
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-end gap-2 mb-2">
-                    <span className="text-3xl font-black text-primary">${totalCredit.toFixed(2)}</span>
-                    <span className="text-xs text-muted-foreground mb-1">accumulated</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-3">
-                    {referralData?.count ?? 0} successful referral{(referralData?.count ?? 0) !== 1 ? "s" : ""} × $4.99 each
-                  </p>
-                  {user.membershipTier === "annual" && (
-                    <div className="p-3 rounded-lg bg-muted border border-border">
-                      <p className="text-xs text-muted-foreground">
-                        Your next renewal: <strong className="text-foreground">${renewalAfterCredit}</strong>
-                        {totalCredit > 0 && <span className="text-primary"> (after ${totalCredit.toFixed(2)} credit)</span>}
-                      </p>
-                    </div>
-                  )}
-                  {user.membershipTier === "founding" && (
-                    <div className="p-3 rounded-lg bg-muted border border-border">
-                      <p className="text-xs text-muted-foreground">
-                        As a Founding Member you have lifetime access — credits can be gifted or used for store purchases in a future update.
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Referral history */}
-            <h3 className="font-black text-sm mb-3">Referral History</h3>
-            {!referralData?.referrals?.length ? (
-              <div className="text-center py-12 border border-dashed border-border rounded-xl">
-                <Gift className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-muted-foreground text-sm mb-2">No referrals yet.</p>
-                <p className="text-xs text-muted-foreground max-w-xs mx-auto">Copy your referral link and share it with other Christian entrepreneurs. Each one who joins earns you $4.99.</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {referralData.referrals.map((r: any) => (
-                  <Card key={r.id} data-testid={`referral-${r.id}`}>
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <CheckCircle className="w-4 h-4 text-green-400" />
-                        <div>
-                          <p className="font-bold text-sm">New member referred</p>
-                          <p className="text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString()}</p>
-                        </div>
-                      </div>
-                      <span className="font-black text-primary">+${r.creditAmount.toFixed(2)}</span>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+            <ReferralRewardsPanel user={user} summary={referralData} loading={referralLoading} failed={referralError}/>
           </TabsContent>
         )}
 

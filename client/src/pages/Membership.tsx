@@ -102,7 +102,7 @@ export default function Membership() {
                   "Full platform access",
                   "Blog & resources library",
                   "Full member network access",
-                  "$4.99 referral credit per referral",
+                  "$4.99 cash reward per qualifying paid referral",
                   "Lifetime — no renewals ever",
                 ],
                 cta: isFull ? "Spots Full" : "Claim Founding Spot",
@@ -114,14 +114,14 @@ export default function Membership() {
                 price: "$59.99",
                 period: "per year",
                 badgeClass: "badge-annual",
-                desc: "Full platform access, renewed each year. Same $4.99 referral credit applied to your renewal.",
+                desc: "Full platform access, renewed each year. Earn $4.99 toward renewals for qualifying paid referrals.",
                 features: [
                   "Business directory listing",
                   "Full platform access",
                   "Blog & resources library",
                   "Full member network access",
-                  "$4.99 referral credit per referral",
-                  "Credit applied to renewal",
+                  "$4.99 renewal credit per qualifying paid referral",
+                  "Credits reviewed and applied toward renewal",
                 ],
                 cta: "Join Annual",
                 highlight: isFull,
@@ -189,10 +189,9 @@ export default function Membership() {
               <Gift className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <p className="font-bold text-sm mb-1">Earn $4.99 for every member you refer</p>
+              <p className="font-bold text-sm mb-1">Earn $4.99 for each qualifying paid membership referral</p>
               <p className="text-sm text-muted-foreground">
-                Both Founding and Annual members receive a <strong className="text-foreground">$4.99 referral credit</strong> for each new annual member who joins using their link.
-                Credits are applied directly toward your next annual renewal — reducing your $59.99 fee automatically.
+                Founding Members earn <strong className="text-foreground">$4.99 in cash rewards</strong> for each qualifying new paid business membership referred; Annual Members earn $4.99 in renewal credit. Earnings mature after 30 days, are subject to payment verification, and exclude free signups, complimentary enrollments, refunds and self-referrals. Founders may request payouts starting at $24.95; approved payouts are handled manually on a monthly schedule.
               </p>
             </div>
           </div>

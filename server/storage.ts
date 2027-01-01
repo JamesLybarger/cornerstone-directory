@@ -580,7 +580,7 @@ export const storage: IStorage = {
   },
   async deleteUsersExcept(keepIds) {
     const { notInArray, sql } = await import("drizzle-orm");
-    const result = await db.delete(users).where(and(notInArray(users.id, keepIds), sql`NOT EXISTS (SELECT 1 FROM church_listings WHERE owner_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM founder_invitations WHERE redeemed_user_id = ${users.id})`));
+    const result = await db.delete(users).where(and(notInArray(users.id, keepIds), sql`NOT EXISTS (SELECT 1 FROM church_listings WHERE owner_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM founder_invitations WHERE redeemed_user_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM referral_paid_memberships WHERE user_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM referral_earnings WHERE referrer_id = ${users.id} OR referred_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM referral_settlements WHERE member_id = ${users.id}) AND NOT EXISTS (SELECT 1 FROM referrals WHERE referrer_id = ${users.id} OR referred_id = ${users.id})`));
     return result.rowCount ?? 0;
   },
 };
