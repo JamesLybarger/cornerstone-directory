@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import crypto from "node:crypto";
-import { storage } from "./storage";
+import { storage, pool } from "./storage";
 import { registerFounderInviteRoutes } from "./founder-invites";
 import { currentUser, hashPassword, requireAdmin, requireAuth, verifyPassword } from "./auth";
 
@@ -96,30 +96,57 @@ export async function registerRoutes(httpServer: Server, app: Express) {
 
   app.post("/api/auth/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 
-  // One-time administrator recovery. Set ADMIN_RECOVERY_TOKEN temporarily in
-  // the hosting environment, complete recovery, then remove the variable.
+  // Owner-authorized recovery: enable with a SHA-256 hash, email, and expiry.
+  // Persist redemption before changing the password so a code cannot be reused
+  // across workers, restarts, or concurrent requests.
   app.post("/api/auth/admin-recovery", async (req, res) => {
+    res.set("Cache-Control", "no-store");
     try {
       if (rateLimited(`recovery:${req.ip}`, 5)) return res.status(429).json({ error: "Too many recovery attempts. Please wait 15 minutes." });
-      const configuredToken = process.env.ADMIN_RECOVERY_TOKEN;
-      const { email, recoveryToken, newPassword } = req.body;
-      if (!configuredToken || configuredToken.length < 32) {
-        return res.status(404).json({ error: "Administrator recovery is not enabled" });
+      const configuredHash = process.env.ADMIN_RECOVERY_TOKEN_HASH || "";
+      const configuredEmail = (process.env.ADMIN_RECOVERY_EMAIL || "").trim().toLowerCase();
+      const expiresAt = Date.parse(process.env.ADMIN_RECOVERY_EXPIRES_AT || "");
+      if (!/^[a-f0-9]{64}$/.test(configuredHash) || !configuredEmail || !Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
+        return res.status(404).json({ error: "Administrator recovery is not enabled or has expired" });
       }
-      if (typeof recoveryToken !== "string" || recoveryToken.length !== configuredToken.length ||
-          !crypto.timingSafeEqual(Buffer.from(recoveryToken), Buffer.from(configuredToken))) {
+      const { email, recoveryToken, newPassword } = req.body;
+      if (typeof recoveryToken !== "string" || recoveryToken.length < 32 || recoveryToken.length > 128 ||
+          typeof email !== "string" || email.trim().toLowerCase() !== configuredEmail) {
         return res.status(403).json({ error: "Invalid recovery credentials" });
       }
-      if (typeof email !== "string" || typeof newPassword !== "string" || newPassword.length < 12) {
-        return res.status(400).json({ error: "A valid email and a password of at least 12 characters are required" });
+      const suppliedHash = crypto.createHash("sha256").update(recoveryToken.trim()).digest("hex");
+      if (!crypto.timingSafeEqual(Buffer.from(configuredHash, "hex"), Buffer.from(suppliedHash, "hex"))) {
+        return res.status(403).json({ error: "Invalid recovery credentials" });
       }
-      const user = await storage.getUserByEmail(email.toLowerCase().trim());
-      if (!user || user.role !== "admin") return res.status(403).json({ error: "Invalid recovery credentials" });
-      await storage.updateUser(user.id, { password: await hashPassword(newPassword) });
+      if (typeof newPassword !== "string" || newPassword.length < 12 || newPassword.length > 256) {
+        return res.status(400).json({ error: "Choose a password of 12–256 characters" });
+      }
+      const user = await storage.getUserByEmail(configuredEmail);
+      if (!user || user.role !== "admin" || !user.isActive) return res.status(403).json({ error: "Invalid recovery credentials" });
+      const passwordHash = await hashPassword(newPassword);
+      if (Date.now() >= expiresAt) return res.status(404).json({ error: "Administrator recovery has expired" });
+      await pool.query("CREATE TABLE IF NOT EXISTS admin_recovery_uses (token_hash TEXT PRIMARY KEY, used_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+      const db = await pool.connect();
+      try {
+        await db.query("BEGIN");
+        const claimed = await db.query("INSERT INTO admin_recovery_uses (token_hash) VALUES ($1) ON CONFLICT DO NOTHING RETURNING token_hash", [configuredHash]);
+        if (!claimed.rowCount) {
+          await db.query("ROLLBACK");
+          return res.status(403).json({ error: "This recovery code has already been used" });
+        }
+        const changed = await db.query("UPDATE users SET password=$2 WHERE id=$1 AND role='admin' AND is_active=TRUE AND lower(email)=$3", [user.id, passwordHash, configuredEmail]);
+        if (!changed.rowCount) throw new Error("Administrator account no longer eligible");
+        await db.query("COMMIT");
+      } catch (error) {
+        await db.query("ROLLBACK").catch(() => {});
+        throw error;
+      } finally {
+        db.release();
+      }
       req.session.userId = user.id;
-      res.json({ ok: true });
-    } catch (e: any) {
-      res.status(500).json({ error: "Administrator recovery failed" });
+      return res.json({ ok: true });
+    } catch {
+      return res.status(500).json({ error: "Administrator recovery failed" });
     }
   });
 
