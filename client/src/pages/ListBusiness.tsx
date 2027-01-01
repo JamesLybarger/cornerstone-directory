@@ -161,7 +161,7 @@ export default function ListBusiness() {
             Business listings are available to Founding and Annual members. Join today and get listed in the Cornerstone Directory.
           </p>
           <div className="flex gap-3 justify-center">
-            <Link href="/register"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
+            <Link href="/membership"><Button className="brand-gradient text-primary-foreground font-bold shine-btn">Become a Member</Button></Link>
             <Link href="/dashboard"><Button variant="outline">Back to Dashboard</Button></Link>
           </div>
         </div>
@@ -195,7 +195,7 @@ export default function ListBusiness() {
           </div>
           <div>
             <h1 className="text-2xl font-black leading-none" data-testid="heading-list-business">
-              {isEdit ? "Edit Your Listing" : "List Your Business"}
+              {isEdit ? "Edit Your Listing" : "Create Your Directory Listing"}
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isEdit ? "Update your Cornerstone Directory listing" : "Get discovered by Christian customers and partners"}
@@ -208,7 +208,7 @@ export default function ListBusiness() {
         <CardHeader className="pb-4">
           <CardTitle className="font-black text-base">Business Information</CardTitle>
           <CardDescription className="text-xs">
-            All fields help customers find and connect with your business. Only your business name and category are required.
+            Help people find your business, church or ministry. Only your name and category are required. Churches and ministries should select Ministry & Nonprofit.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -217,7 +217,7 @@ export default function ListBusiness() {
             {/* Business Name */}
             <div className="space-y-1.5">
               <Label htmlFor="businessName" className="text-sm font-semibold">
-                Business Name <span className="text-primary">*</span>
+                Business, Church or Ministry Name <span className="text-primary">*</span>
               </Label>
               <Input
                 id="businessName"

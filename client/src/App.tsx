@@ -28,6 +28,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Membership from "./pages/Membership";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Store from "./pages/Store";
@@ -57,6 +58,7 @@ export default function App() {
           <Layout>
             <Switch>
               <Route path="/" component={Home} />
+              <Route path="/membership" component={Membership} />
               <Route path="/blog" component={Blog} />
               <Route path="/blog/:slug" component={BlogPost} />
               <Route path="/store" component={Store} />
