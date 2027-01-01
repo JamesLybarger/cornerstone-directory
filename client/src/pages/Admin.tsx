@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../contexts/AuthContext";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import FounderInvitationsAdmin, { founderAdminRequest } from "./FounderInvitationsAdmin";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,16 +11,19 @@ import { useToast } from "@/hooks/use-toast";
 import { Trash2, Users, ShieldAlert, RefreshCw, Building2, Pencil } from "lucide-react";
 
 export default function Admin() {
-  const { user } = useAuth();
+  const { user, isInitializing } = useAuth();
+  if (isInitializing) return <p className="p-12 text-center">Loading your account…</p>;
+  if (!user) return <div className="p-12 text-center space-y-4"><h1 className="font-black text-2xl">Admin Panel</h1><p>Sign in with your administrator account.</p><Link href="/login?redirect=/admin"><Button>Sign In</Button></Link></div>;
+  if (user.role !== "admin") return <div className="p-12 text-center"><h1 className="font-black text-2xl">Access restricted</h1><p>Administrator account required.</p><Link href="/dashboard" className="text-primary underline">Return to dashboard</Link></div>;
+  return <AdminPanel />;
+}
+
+function AdminPanel() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [wiped, setWiped] = useState(false);
 
-  if (!user || user.role !== "admin") {
-    setLocation("/dashboard");
-    return null;
-  }
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: ["/api/members"],
@@ -57,6 +61,15 @@ export default function Admin() {
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
+  const grantMutation = useMutation({
+    mutationFn: (id: number) => founderAdminRequest("POST", "/api/admin/founder-invites/grant", {userId:id}),
+    onSuccess: () => {
+      toast({title:"Complimentary Founding Membership activated"});
+      for (const key of ["/api/members","/api/admin/founder-invites","/api/founding-spots","/api/stats"]) queryClient.invalidateQueries({queryKey:[key]});
+    },
+    onError: (e: Error) => toast({title:"Unable to grant membership",description:e.message,variant:"destructive"}),
+  });
+
   const tierColor = (tier: string) => {
     if (tier === "founding") return "bg-yellow-600 text-white";
     if (tier === "annual") return "bg-blue-600 text-white";
@@ -71,6 +84,7 @@ export default function Admin() {
       </div>
 
       <Button variant="outline" onClick={() => setLocation("/admin/churches")} className="mb-4">Manage Church Listings</Button>
+      <FounderInvitationsAdmin />
       {/* Wipe Test Users */}
       <Card className="mb-8 border-destructive/30">
         <CardHeader>
@@ -80,14 +94,14 @@ export default function Admin() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Deletes accounts except admin (ID 1), LyMade Crafts (ID 2), and accounts with church listings. Use this to clean up test signups before or after launch.
+            Deletes accounts except admin (ID 1), LyMade Crafts (ID 2), accounts with church listings, and redeemed complimentary Founder accounts. WARNING: This can delete other real member accounts. Use only to clean up test signups.
           </p>
           {wiped ? (
             <p className="text-green-500 font-semibold">✅ Test users deleted.</p>
           ) : (
             <Button
               variant="destructive"
-              onClick={() => wipeMutation.mutate()}
+              onClick={() => { if (window.confirm("This permanently deletes unprotected accounts, including real members. Continue only if you intend to wipe them.")) wipeMutation.mutate(); }}
               disabled={wipeMutation.isPending}
               data-testid="btn-wipe-test-users"
             >
@@ -156,9 +170,16 @@ export default function Admin() {
                     <p className="font-semibold text-sm text-foreground">{m.firstName} {m.lastName}</p>
                     <p className="text-xs text-muted-foreground">{m.email}</p>
                   </div>
-                  <Badge className={`text-xs ${tierColor(m.membershipTier)}`}>
-                    {m.membershipTier}
-                  </Badge>
+                  <div className="flex flex-wrap justify-end items-center gap-2">
+                    <Badge className={`text-xs ${tierColor(m.membershipTier)}`}>
+                      {m.membershipTier}
+                    </Badge>
+                    {m.membershipTier === "free" && m.role === "member" && m.isActive !== false && (
+                      <Button size="sm" variant="outline" disabled={grantMutation.isPending} onClick={() => {
+                        if (window.confirm("Grant " + m.email + " a complimentary lifetime Founding Membership? This uses one Founder spot. Do not grant if this member has an outstanding payment or checkout.")) grantMutation.mutate(m.id);
+                      }}>Grant Founder</Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

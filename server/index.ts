@@ -63,7 +63,7 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse && !path.startsWith("/api/churches") && !path.startsWith("/api/admin/churches")) {
+      if (capturedJsonResponse && !path.startsWith("/api/churches") && !path.startsWith("/api/admin/churches") && !path.startsWith("/api/admin/founder-invite") && !path.startsWith("/api/founder-invite")) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
 

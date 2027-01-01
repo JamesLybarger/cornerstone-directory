@@ -165,6 +165,7 @@ export default function Register() {
           </div>
           <h1 className="text-2xl font-black mb-1">Join the Network</h1>
           <p className="text-sm text-muted-foreground">Connect with Christian entrepreneurs across America</p>
+          <Link href="/founder-invite" className="inline-block mt-3 text-sm font-semibold text-primary underline">Have a complimentary Founder invitation? Redeem it here.</Link>
         </div>
 
         {/* Founding urgency */}

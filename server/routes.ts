@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import crypto from "node:crypto";
 import { storage } from "./storage";
+import { registerFounderInviteRoutes } from "./founder-invites";
 import { currentUser, hashPassword, requireAdmin, requireAuth, verifyPassword } from "./auth";
 
 const FOUNDING_PRICE = 59.99;
@@ -21,6 +22,7 @@ function rateLimited(key: string, limit = 8, windowMs = 15 * 60 * 1000) {
 }
 
 export async function registerRoutes(httpServer: Server, app: Express) {
+  await registerFounderInviteRoutes(app);
 
   // AUTH — REGISTER
   app.post("/api/auth/register", async (req, res) => {

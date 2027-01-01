@@ -29,6 +29,7 @@ interface AuthContextType {
   register: (data: any) => Promise<{ user: any; tier: string; price: number }>;
   refreshUser: () => Promise<void>;
   isLoading: boolean;
+  isInitializing: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -36,10 +37,11 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" }).then(async res => {
       if (res.ok) setUser(await res.json());
-    });
+    }).catch(() => {}).finally(() => setIsInitializing(false));
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -89,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register, refreshUser, isLoading }}>
+    <AuthContext.Provider value={{ user, login, logout, register, refreshUser, isLoading, isInitializing }}>
       {children}
     </AuthContext.Provider>
   );
