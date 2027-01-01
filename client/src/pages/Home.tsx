@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,11 +7,49 @@ import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import {
   ArrowRight, Users, BookOpen, Star, Shield, Globe, Gift,
-  TrendingUp, Award, Heart, Church
+  TrendingUp, Award, Heart, Church, Volume2
 } from "lucide-react";
 
 export default function Home() {
   const [autoPlayEnabled] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const introVideoRef = useRef<HTMLVideoElement>(null);
+  const manualPlaybackRef = useRef(false);
+  const [playbackNotice, setPlaybackNotice] = useState("");
+
+  useEffect(() => {
+    const video = introVideoRef.current;
+    if (!video || !autoPlayEnabled) return;
+
+    let cancelled = false;
+    // Try audible autoplay; if the browser requires a tap, preserve visual autoplay.
+    video.muted = false;
+    void video.play().catch(() => {
+      if (cancelled || manualPlaybackRef.current) return;
+      video.muted = true;
+      void video.play().catch(() => {
+        if (!cancelled && !manualPlaybackRef.current) {
+          setPlaybackNotice("Tap Play with sound to watch the introduction.");
+        }
+      });
+    });
+
+    return () => { cancelled = true; };
+  }, [autoPlayEnabled]);
+
+  function playIntroWithSound() {
+    const video = introVideoRef.current;
+    if (!video) return;
+    manualPlaybackRef.current = true;
+    setPlaybackNotice("");
+    video.currentTime = 0;
+    video.muted = false;
+    if (video.volume === 0) video.volume = 1;
+    // Make play() part of the visitor's direct click so mobile browsers allow audio.
+    void video.play().catch(() => {
+      setPlaybackNotice("If playback does not begin, use the video's play and volume controls.");
+    });
+  }
+
   const { data: stats } = useQuery({ queryKey: ["/api/stats"], queryFn: () => apiRequest("GET", "/api/stats").then(r => r.json()) });
   const { data: founding } = useQuery({ queryKey: ["/api/founding-spots"], queryFn: () => apiRequest("GET", "/api/founding-spots").then(r => r.json()) });
   const { data: featuredPost } = useQuery({ queryKey: ["/api/posts/featured"], queryFn: () => apiRequest("GET", "/api/posts/featured").then(r => r.json()) });
@@ -25,10 +63,10 @@ export default function Home() {
         <div className="relative max-w-5xl mx-auto">
           <div className="max-w-4xl mx-auto">
             <video
+              ref={introVideoRef}
               className="block w-full aspect-video rounded-xl sm:rounded-2xl border border-primary/30 shadow-2xl shadow-black/25 bg-[#09182e]"
               controls
               autoPlay={autoPlayEnabled}
-              muted
               playsInline
               preload="auto"
               poster="/kingdom-founder-poster.jpg"
@@ -38,6 +76,21 @@ export default function Home() {
               <source src="/connected-kingdom-founder.mp4" type="video/mp4" />
               Your browser does not support video playback. <a href="/connected-kingdom-founder.mp4">Download the introduction.</a>
             </video>
+            <div className="flex flex-col items-center mt-3 gap-2">
+              <Button
+                type="button"
+                size="lg"
+                className="brand-gradient text-primary-foreground font-bold min-h-11"
+                onClick={playIntroWithSound}
+                data-testid="btn-play-intro-sound"
+              >
+                <Volume2 aria-hidden="true" />
+                Play with sound
+              </Button>
+              {playbackNotice && (
+                <p className="text-muted-foreground text-sm text-center" role="status">{playbackNotice}</p>
+              )}
+            </div>
           </div>
           <div className="max-w-3xl mx-auto text-center mt-8 sm:mt-10">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight text-foreground mb-5" data-testid="heading-hero">
