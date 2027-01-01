@@ -31,7 +31,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* TOP BAR */}
-      {!location.startsWith("/church") && location !== "/arizona-church-initiative" && location !== "/admin/churches" && <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
+      {location !== "/" && !location.startsWith("/church") && location !== "/arizona-church-initiative" && location !== "/admin/churches" && <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
         <Link href="/membership" className="underline font-bold">Learn about Founding Membership and listing options</Link>
       </div>}
 

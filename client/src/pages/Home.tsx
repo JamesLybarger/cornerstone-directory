@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,72 +11,86 @@ import {
 } from "lucide-react";
 
 export default function Home() {
+  const [autoPlayEnabled] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const { data: stats } = useQuery({ queryKey: ["/api/stats"], queryFn: () => apiRequest("GET", "/api/stats").then(r => r.json()) });
+  const { data: founding } = useQuery({ queryKey: ["/api/founding-spots"], queryFn: () => apiRequest("GET", "/api/founding-spots").then(r => r.json()) });
   const { data: featuredPost } = useQuery({ queryKey: ["/api/posts/featured"], queryFn: () => apiRequest("GET", "/api/posts/featured").then(r => r.json()) });
   const { data: featuredProducts = [] } = useQuery({ queryKey: ["/api/products/featured"], queryFn: () => apiRequest("GET", "/api/products/featured").then(r => r.json()) });
   const { data: featuredBiz = [] } = useQuery({ queryKey: ["/api/businesses/featured"], queryFn: () => apiRequest("GET", "/api/businesses/featured").then(r => r.json()) });
 
   return (
     <div className="overflow-hidden">
-      {/* ── HERO ── */}
-      <section className="hero-gradient section-glow relative px-4 sm:px-6 py-10 md:py-16 lg:py-20">
-        <div className="relative max-w-7xl mx-auto">
-          <div className="grid gap-8 lg:gap-12 lg:grid-cols-[1fr_1.08fr] items-center">
-            <div>
-              <p className="text-primary font-bold text-xs sm:text-sm tracking-widest uppercase mb-4">Faith · Business · Community</p>
-              <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black text-foreground leading-[1.08] mb-5" data-testid="heading-hero">
-                What If the Kingdom<br className="hidden xl:block" /> <span className="gold-text font-display italic">Did Business Together?</span>
-              </h1>
-              <p className="text-muted-foreground text-base sm:text-lg max-w-xl mb-6 leading-relaxed">
-                Connecting Christian-owned businesses, Kingdom entrepreneurs, churches and communities through faith, integrity and purpose.
-              </p>
-              <div className="grid sm:grid-cols-2 gap-3 max-w-xl" aria-label="Get started">
-                <Link href="/directory">
-                  <Button size="lg" className="brand-gradient text-primary-foreground font-bold w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-browse">Browse Directory</Button>
-                </Link>
-                <Link href="/churches">
-                  <Button size="lg" variant="outline" className="font-bold w-full h-auto min-h-12 whitespace-normal py-3">Browse Churches</Button>
-                </Link>
-                <Link href="/membership">
-                  <Button size="lg" variant="outline" className="font-bold w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-join">List Your Business</Button>
-                </Link>
-                <Link href="/membership?church=1">
-                  <Button size="lg" variant="outline" className="font-bold w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-church">List Your Church</Button>
-                </Link>
-              </div>
-              <p className="text-muted-foreground text-sm mt-4">Explore the directory, or view membership details before registering.</p>
-            </div>
-            <div className="min-w-0">
-              <video
-                className="block w-full aspect-video rounded-2xl border border-primary/30 shadow-2xl shadow-black/25 bg-[#09182e]"
-                controls
-                playsInline
-                preload="none"
-                poster="/kingdom-poster.jpg"
-                aria-label="What If the Kingdom Did Business Together? A 30-second introduction to Cornerstone Directory"
-                data-testid="kingdom-intro-video"
-              >
-                <source src="/connected-kingdom.mp4" type="video/mp4" />
-                Your browser does not support video playback. <a href="/connected-kingdom.mp4">Download the introduction.</a>
-              </video>
+      {/* ── CAMPAIGN VIDEO & FOUNDING MESSAGE ── */}
+      <section className="hero-gradient section-glow relative px-3 sm:px-6 pt-4 sm:pt-6 pb-12 md:pb-16">
+        <div className="relative max-w-5xl mx-auto">
+          <div className="max-w-4xl mx-auto">
+            <video
+              className="block w-full aspect-video rounded-xl sm:rounded-2xl border border-primary/30 shadow-2xl shadow-black/25 bg-[#09182e]"
+              controls
+              autoPlay={autoPlayEnabled}
+              muted
+              playsInline
+              preload="auto"
+              poster="/kingdom-poster.jpg"
+              aria-label="What If the Kingdom Did Business Together? A 30-second introduction to Cornerstone Directory"
+              data-testid="kingdom-intro-video"
+            >
+              <source src="/connected-kingdom.mp4" type="video/mp4" />
+              Your browser does not support video playback. <a href="/connected-kingdom.mp4">Download the introduction.</a>
+            </video>
+          </div>
+          <div className="max-w-3xl mx-auto text-center mt-8 sm:mt-10">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight text-foreground mb-5" data-testid="heading-hero">
+              Every Great Movement <span className="gold-text font-display italic">Has a Beginning.</span>
+            </h1>
+            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-4">
+              We're building a nationwide community of Christian businesses, churches and Kingdom entrepreneurs — one connection at a time.
+            </p>
+            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-5">
+              Rather than waiting for thousands of others to join, become one of the people who helped lay the foundation.
+            </p>
+            <p className="text-foreground text-lg sm:text-xl font-bold leading-snug">
+              Don't just join the Kingdom community. <span className="gold-text">Help build it.</span>
+            </p>
+          </div>
+
+          <div className="mt-8 sm:mt-10 max-w-3xl mx-auto rounded-2xl border border-primary/25 bg-card/50 px-4 sm:px-8 py-6" aria-label="Our journey so far">
+            <h2 className="text-lg font-semibold text-center mb-5">Our Journey So Far</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-6">
+              {[
+                { label: "Members", value: stats?.memberCount, icon: Users },
+                { label: "Businesses", value: stats?.businessCount, icon: Globe },
+                { label: "Resources", value: stats?.productCount, icon: BookOpen },
+                { label: "Blog Posts", value: stats?.postCount, icon: Star },
+              ].map(({ label, value, icon: Icon }) => (
+                <div key={label} className="text-center" data-testid={`stat-${label.toLowerCase()}`}>
+                  <Icon className="w-5 h-5 text-primary mx-auto mb-2" />
+                  <div className="text-3xl font-black gold-text tabular-nums">{value ?? "—"}</div>
+                  <div className="text-sm text-muted-foreground font-medium mt-1">{label}</div>
+                </div>
+              ))}
             </div>
           </div>
-          <p className="verse-block text-sm max-w-lg mx-auto text-center mt-10">
-            "The stone the builders rejected has become the cornerstone." — Psalm 118:22
-          </p>
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
-            {[
-              { label: "Members", value: stats?.memberCount || 0, icon: Users },
-              { label: "Resources", value: stats?.productCount || 0, icon: BookOpen },
-              { label: "Blog Posts", value: stats?.postCount || 0, icon: Star },
-              { label: "Businesses", value: stats?.businessCount || 0, icon: Globe },
-            ].map(({ label, value, icon: Icon }) => (
-              <div key={label} className="text-center" data-testid={`stat-${label.toLowerCase()}`}>
-                <Icon className="w-5 h-5 text-primary mx-auto mb-1.5 opacity-80" />
-                <div className="text-2xl font-black text-foreground">{value}+</div>
-                <div className="text-xs text-muted-foreground font-medium">{label}</div>
-              </div>
-            ))}
+
+          <div className="mt-8 text-center">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4">{founding?.isFull === false ? "Become a Founding Member Today." : "Become a Member Today."}</h2>
+            <div className="grid sm:grid-cols-2 gap-3 max-w-xl mx-auto" aria-label="Get started">
+              <Link href="/membership">
+                <Button size="lg" className="brand-gradient text-primary-foreground font-bold w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-join">List Your Business</Button>
+              </Link>
+              <Link href="/membership?church=1">
+                <Button size="lg" variant="outline" className="font-bold border-primary/50 w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-church">List Your Church</Button>
+              </Link>
+              <Link href="/directory">
+                <Button size="lg" variant="ghost" className="font-semibold w-full h-auto min-h-11 whitespace-normal" data-testid="btn-hero-browse">Browse Directory</Button>
+              </Link>
+              <Link href="/churches">
+                <Button size="lg" variant="ghost" className="font-semibold w-full h-auto min-h-11 whitespace-normal">Browse Churches</Button>
+              </Link>
+            </div>
+            <p className="verse-block text-sm max-w-lg mx-auto text-center mt-6">
+              "The stone the builders rejected has become the cornerstone." — Psalm 118:22
+            </p>
           </div>
         </div>
       </section>
