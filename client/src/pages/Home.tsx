@@ -31,12 +31,12 @@ export default function Home() {
               muted
               playsInline
               preload="auto"
-              poster="/kingdom-poster.jpg"
+              poster="/kingdom-founder-poster.jpg"
               aria-label="What If the Kingdom Did Business Together? A 30-second introduction to Cornerstone Directory"
               data-testid="kingdom-intro-video"
             >
-              <source src="/connected-kingdom.mp4" type="video/mp4" />
-              Your browser does not support video playback. <a href="/connected-kingdom.mp4">Download the introduction.</a>
+              <source src="/connected-kingdom-founder.mp4" type="video/mp4" />
+              Your browser does not support video playback. <a href="/connected-kingdom-founder.mp4">Download the introduction.</a>
             </video>
           </div>
           <div className="max-w-3xl mx-auto text-center mt-8 sm:mt-10">
