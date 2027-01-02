@@ -1,5 +1,6 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
+import { referralPath, useReferralLinkParams } from "../lib/referral-link";
 import { useAuth } from "../contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const [location] = useLocation();
+  const { referralCode } = useReferralLinkParams();
+  const membershipHref = referralPath("/membership", referralCode);
 
   const isActive = (href: string) => location === href;
 
@@ -32,7 +35,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* TOP BAR */}
       {location !== "/" && !location.startsWith("/church") && location !== "/arizona-church-initiative" && location !== "/admin/churches" && <div className="w-full brand-gradient text-primary-foreground text-xs font-semibold text-center py-1.5 tracking-wide">
-        <Link href="/membership" className="underline font-bold">Learn about Founding Membership and listing options</Link>
+        <Link href={membershipHref} className="underline font-bold">Learn about Founding Membership and listing options</Link>
       </div>}
 
       {/* NAVBAR */}
@@ -94,7 +97,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       <button
                         className="flex items-center gap-2 cursor-pointer w-full text-primary font-semibold"
                         onClick={() => {
-                          window.location.hash = "/membership";
+                          window.location.hash = membershipHref;
                         }}
                       >
                         <UserPlus className="w-4 h-4" /> Upgrade Membership
@@ -120,7 +123,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     <LogIn className="w-4 h-4" /> Sign In
                   </Button>
                 </Link>
-                <Link href="/membership">
+                <Link href={membershipHref}>
                   <Button size="sm" className="brand-gradient text-primary-foreground font-bold shine-btn" data-testid="btn-register">
                     <UserPlus className="w-4 h-4 mr-1.5" /> Join Now
                   </Button>
@@ -158,7 +161,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       <LayoutDashboard className="w-4 h-4 text-primary" /> Dashboard
                     </span>
                   </Link>
-                  {user.membershipTier === "free" && <Link href="/membership" onClick={() => setMobileOpen(false)}><span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-lg hover:bg-muted cursor-pointer text-primary"><UserPlus className="w-4 h-4" /> Upgrade Membership</span></Link>}
+                  {user.membershipTier === "free" && <Link href={membershipHref} onClick={() => setMobileOpen(false)}><span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold rounded-lg hover:bg-muted cursor-pointer text-primary"><UserPlus className="w-4 h-4" /> Upgrade Membership</span></Link>}
                   <Link href="/church-dashboard" onClick={() => setMobileOpen(false)}><span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted cursor-pointer"><Church className="w-4 h-4 text-primary" /> My Churches</span></Link>
                   <Link href="/profile" onClick={() => setMobileOpen(false)}>
                     <span className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted cursor-pointer">
@@ -183,7 +186,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       <LogIn className="w-4 h-4" /> Sign In
                     </Button>
                   </Link>
-                  <Link href="/membership" onClick={() => setMobileOpen(false)}>
+                  <Link href={membershipHref} onClick={() => setMobileOpen(false)}>
                     <Button size="sm" className="w-full brand-gradient text-primary-foreground font-bold">
                       <UserPlus className="w-4 h-4 mr-1.5" /> Join Now
                     </Button>
@@ -227,7 +230,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div>
             <h4 className="font-heading font-700 text-sm mb-3">Membership</h4>
             <ul className="space-y-2">
-              {[["Membership & Pricing", "/membership"], ["Sign In", "/login"], ["Dashboard", "/dashboard"]].map(([label, href]) => (
+              {[["Membership & Pricing", membershipHref], ["Sign In", "/login"], ["Dashboard", "/dashboard"]].map(([label, href]) => (
                 <li key={href}>
                   <Link href={href}>
                     <span className="text-muted-foreground text-sm hover:text-foreground transition-colors cursor-pointer">{label}</span>

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
+import { referralPath, useReferralLinkParams } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +12,8 @@ import {
 } from "lucide-react";
 
 export default function Home() {
+  const { referralCode } = useReferralLinkParams();
+  const membershipHref = referralPath("/membership", referralCode);
   const [autoPlayEnabled] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const manualPlaybackRef = useRef(false);
@@ -76,7 +79,7 @@ export default function Home() {
               <source src="/connected-kingdom-founder.mp4" type="video/mp4" />
               Your browser does not support video playback. <a href="/connected-kingdom-founder.mp4">Download the introduction.</a>
             </video>
-            <div className="flex flex-col items-center mt-3 gap-2">
+            <div className="flex flex-wrap justify-center items-center mt-3 gap-3">
               <Button
                 type="button"
                 size="lg"
@@ -87,8 +90,13 @@ export default function Home() {
                 <Volume2 aria-hidden="true" />
                 Play with sound
               </Button>
+              <Link href={membershipHref}>
+                <Button type="button" size="lg" variant="outline" className="border-primary/60 text-primary font-bold min-h-11" data-testid="btn-intro-join">
+                  Join the Network <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Button>
+              </Link>
               {playbackNotice && (
-                <p className="text-muted-foreground text-sm text-center" role="status">{playbackNotice}</p>
+                <p className="w-full text-muted-foreground text-sm text-center" role="status">{playbackNotice}</p>
               )}
             </div>
           </div>
@@ -128,10 +136,10 @@ export default function Home() {
           <div className="mt-8 text-center">
             <h2 className="text-xl sm:text-2xl font-bold mb-4">{founding?.isFull === false ? "Become a Founding Member Today." : "Become a Member Today."}</h2>
             <div className="grid sm:grid-cols-2 gap-3 max-w-xl mx-auto" aria-label="Get started">
-              <Link href="/membership">
+              <Link href={membershipHref}>
                 <Button size="lg" className="brand-gradient text-primary-foreground font-bold w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-join">List Your Business</Button>
               </Link>
-              <Link href="/membership?church=1">
+              <Link href={referralPath("/membership?church=1", referralCode)}>
                 <Button size="lg" variant="outline" className="font-bold border-primary/50 w-full h-auto min-h-12 whitespace-normal py-3" data-testid="btn-hero-church">List Your Church</Button>
               </Link>
               <Link href="/directory">
@@ -174,7 +182,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center mt-8">
-            <Link href="/membership"><Button size="lg" className="brand-gradient text-primary-foreground font-bold">View Membership Details & Pricing</Button></Link>
+            <Link href={membershipHref}><Button size="lg" className="brand-gradient text-primary-foreground font-bold">View Membership Details & Pricing</Button></Link>
           </div>
         </div>
       </section>
@@ -311,7 +319,7 @@ export default function Home() {
               <p className="text-muted-foreground mb-8 max-w-md mx-auto leading-relaxed">
                 Join a growing community of Christian entrepreneurs building businesses that honor God and serve their communities.
               </p>
-              <Link href="/membership">
+              <Link href={membershipHref}>
                 <Button size="lg" className="brand-gradient text-primary-foreground font-black text-base px-10 h-12 shine-btn" data-testid="btn-cta-join">
                   View Membership Details <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>

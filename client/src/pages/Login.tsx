@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { Link, useLocation } from "wouter";
+import { referralRegistrationPath, useReferralLinkParams } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ export default function Login() {
   const { login, isLoading } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const { referralCode } = useReferralLinkParams();
   const [showPassword, setShowPassword] = useState(false);
 
   // Check for redirect param in hash query string
@@ -65,7 +67,7 @@ export default function Login() {
             </form>
             <div className="mt-4 text-center text-sm text-muted-foreground">
               Don't have an account?{" "}
-              <Link href="/register"><span className="text-primary hover:underline cursor-pointer font-semibold">Join Now</span></Link>
+              <Link href={referralRegistrationPath(referralCode)}><span className="text-primary hover:underline cursor-pointer font-semibold">Join Now</span></Link>
             </div>
           </CardContent>
         </Card>

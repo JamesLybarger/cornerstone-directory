@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Copy, Gift } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { referralLandingPath } from "../lib/referral-link-params";
 
 export type RewardSummary = {
   amounts:{pending:number;available:number;requested:number;completed:number;voided:number};
@@ -33,7 +34,7 @@ export default function ReferralRewardsPanel({user,summary,loading,failed}:{user
   const cash=user.membershipTier==="founding";
   const queryClient=useQueryClient();
   const {toast}=useToast();
-  const link=user.referralCode?"https://cornerstonedirectory.com/#/register?ref="+encodeURIComponent(user.referralCode):"";
+  const link=user.referralCode?"https://cornerstonedirectory.com/#"+referralLandingPath(user.referralCode):"";
   const mutation=useMutation({
     mutationFn:()=>rewardRequest<{id:number;amount_cents:number}>("POST","/api/referral-rewards/request-payout",{}),
     onSuccess:r=>{toast({title:"Payout requested",description:money(r.amount_cents)+" is reserved for review and monthly processing."});queryClient.invalidateQueries({queryKey:["/api/referral-rewards/me",user.id]});},

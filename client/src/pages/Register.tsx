@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation } from "wouter";
-import { useReferralLinkParams, referralPath } from "../lib/referral-link";
+import { useReferralLinkParams, referralPath, clearReferralLink } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,6 +82,8 @@ export default function Register() {
     setJoining(true);
     try {
       const result = await authRegister(data);
+      // The registration request has claimed attribution on the server, if eligible.
+      clearReferralLink();
       setCreatedUser({ id: result.user?.id, tier: result.tier, referralCode: data.referralCode || "" });
       if (isFreeSignup) {
         // Skip Stripe — go straight to marketplace

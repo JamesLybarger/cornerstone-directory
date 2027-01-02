@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { useReferralLinkParams, referralPath } from "../lib/referral-link";
+import { useReferralLinkParams, referralRegistrationPath } from "../lib/referral-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
@@ -51,7 +51,7 @@ export default function Membership() {
       }
       upgradeMutation.mutate(referralCode);
     } else {
-      window.location.hash = referralPath("/register", referralCode);
+      window.location.hash = referralRegistrationPath(referralCode);
     }
   };
 
@@ -181,7 +181,7 @@ export default function Membership() {
                       <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</>
                     ) : tier.cta}
                   </Button>
-                  {tier.name === "Free Access" && !user && <Link href="/register?free=1" className="text-sm text-primary text-center underline mt-3">Create a free account</Link>}
+                  {tier.name === "Free Access" && !user && <Link href={referralRegistrationPath(referralCode, true)} className="text-sm text-primary text-center underline mt-3">Create a free account</Link>}
                 </CardContent>
               </Card>
             ))}

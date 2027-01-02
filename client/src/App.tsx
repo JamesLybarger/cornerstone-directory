@@ -1,11 +1,14 @@
 import { Switch, Route, Router } from "wouter";
-import { useHashLocation } from "wouter/use-hash-location";
+import { captureReferral, ReferralJourney } from "./lib/referral-link";
+import { legacyReferralLanding } from "./lib/referral-link-params";
 import { useState, useEffect, useCallback } from "react";
 
 // Custom hook: strips query string from hash so Wouter routes match correctly
 // e.g. /#/marketplace/success?session_id=... → path is /marketplace/success
 function useHashLocationNoQuery(): [string, (to: string) => void] {
   const getPath = () => {
+    // Render the intro immediately for legacy affiliate entry URLs, even before the canonical hash is updated.
+    if (legacyReferralLanding(window.location.hash, window.location.search)) return "/";
     const hash = window.location.hash.replace(/^#/, "") || "/";
     return hash.split("?")[0] || "/";
   };
@@ -18,6 +21,7 @@ function useHashLocationNoQuery(): [string, (to: string) => void] {
     return () => window.removeEventListener("hashchange", handler);
   }, []);
   const navigate = useCallback((to: string) => {
+    captureReferral();
     window.location.hash = to;
   }, []);
   return [path, navigate];
@@ -55,6 +59,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ReferralJourney />
         <Router hook={useHashLocationNoQuery}>
           <Layout>
             <Switch>
